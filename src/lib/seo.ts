@@ -1,15 +1,12 @@
 import { emergencies } from '@/app/emergency/data';
-import { CITY_GUIDES, CONTINENT_GUIDES, COUNTRY_GUIDES } from '@/data/city-guides';
 import { COUNTRY_JA_MAP } from '@/lib/constants';
 import {
-    CONTINENT_JA,
     getCityDisplayName,
     getCityHref,
-    getCitySlug,
     getClinicHref,
     getCountryHref,
 } from '@/lib/slugs';
-import { Clinic, Embassy } from '@/types';
+import { Clinic } from '@/types';
 
 export const SITE_URL = 'https://nihongo-doctor.com';
 
@@ -36,21 +33,6 @@ export interface DirectoryLink {
 export interface DirectoryFaq {
     question: string;
     answer: string;
-}
-
-export interface DirectoryCopy {
-    title: string;
-    h1: string;
-    description: string;
-    intro: string[];
-    faqs: DirectoryFaq[];
-    specialtyLabels: string[];
-    emergencyLine: string | null;
-    medicalCount: number;
-    supportCount: number;
-    emergencyClinicCount: number;
-    cityLinks: DirectoryLink[];
-    countryLinks: DirectoryLink[];
 }
 
 export function countryLabel(country: string) {
@@ -89,16 +71,7 @@ export function emergencySummary(country: string) {
     return match.numbers.map((item) => `${item.label} ${item.number}`).join(' / ');
 }
 
-export function summarizeClinics(clinics: Clinic[]) {
-    return {
-        medicalCount: clinics.filter((clinic) => clinic.supportLevel === 'medical').length,
-        supportCount: clinics.filter((clinic) => clinic.supportLevel === 'support').length,
-        emergencyClinicCount: clinics.filter((clinic) => clinic.emergencyAvailable).length,
-        specialtyLabels: collectSpecialties(clinics),
-    };
-}
-
-function cityGroups(clinics: Clinic[]): DirectoryLink[] {
+export function cityGroups(clinics: Clinic[]): DirectoryLink[] {
     const map = new Map<string, DirectoryLink>();
     for (const clinic of clinics) {
         const href = getCityHref(clinic.continent, clinic.country, clinic.city);
@@ -112,7 +85,7 @@ function cityGroups(clinics: Clinic[]): DirectoryLink[] {
     return [...map.values()].sort((a, b) => b.count - a.count);
 }
 
-function countryGroups(clinics: Clinic[]): DirectoryLink[] {
+export function countryGroups(clinics: Clinic[]): DirectoryLink[] {
     const map = new Map<string, DirectoryLink>();
     for (const clinic of clinics) {
         const href = getCountryHref(clinic.continent, clinic.country);
@@ -133,211 +106,9 @@ function specialtyPhrase(labels: string[]) {
     return `${labels.slice(0, 3).join('・')}など`;
 }
 
-function supportPhrase(medicalCount: number, supportCount: number) {
-    const parts: string[] = [];
-    if (medicalCount > 0) parts.push(`日本語で直接診察できる施設が${medicalCount}件`);
-    if (supportCount > 0) parts.push(`通訳・日本語サポートがある施設が${supportCount}件`);
-    return parts.join('、');
-}
-
-export function buildCityCopy(opts: {
-    continentName: string;
-    countryName: string;
-    cityName: string;
-    clinics: Clinic[];
-    embassies: Embassy[];
-}): DirectoryCopy {
-    const city = getCityDisplayName(opts.cityName);
-    const countryJa = countryLabel(opts.countryName);
-    const stats = summarizeClinics(opts.clinics);
-    const emergencyLine = emergencySummary(opts.countryName);
-    const specialties = specialtyPhrase(stats.specialtyLabels);
-    const guide = CITY_GUIDES[getCitySlug(opts.cityName)];
-    const embassyName = opts.embassies[0]?.name;
-
-    const title =
-        guide?.title ||
-        (specialties
-            ? `${city}で日本語が通じる病院・${stats.specialtyLabels[0]}・クリニック`
-            : `${city}で日本語が通じる病院・クリニック`);
-
-    const description = [
-        `${countryJa}・${city}で日本語が通じる病院・クリニックを${opts.clinics.length}件掲載。`,
-        stats.medicalCount > 0 ? `日本人医師による診察あり。` : '',
-        specialties ? `${specialties}の受診先を確認できます。` : '',
-        emergencyLine ? `緊急時は${emergencyLine}。` : '',
-        '電話・住所・診療時間・日本語対応の内容をまとめています。',
-    ]
-        .filter(Boolean)
-        .join('');
-
-    const intro = [
-        `${city}には、日本語が通じる医療機関を${opts.clinics.length}件掲載しています。${supportPhrase(stats.medicalCount, stats.supportCount) || '日本語サポートの内容は施設ごとに異なります'}。`,
-        specialties
-            ? `掲載施設から${specialties}を探せます。大きな総合病院だけでなく、開業医・歯科も含まれます。`
-            : `${city}の日本語対応病院・クリニックの連絡先と対応内容を一覧にしています。`,
-        emergencyLine
-            ? `${countryJa}の主な緊急番号は${emergencyLine}です。命に関わる症状は、まず現地の救急に連絡してください。`
-            : `${city}で受診する前に、予約の要否と保険の使い方を各施設へ確認してください。`,
-        ...(guide?.notes || []),
-        embassyName
-            ? `パスポート紛失や入院時の支援は${embassyName}にも相談できます。連絡先はこのページ下部と大使館ページにあります。`
-            : '',
-    ].filter(Boolean) as string[];
-
-    const defaultFaqs: DirectoryFaq[] = [
-        {
-            question: `${city}で日本語が通じる病院はありますか？`,
-            answer: `はい。このページでは${city}の日本語対応病院・クリニックを${opts.clinics.length}件掲載しています。${supportPhrase(stats.medicalCount, stats.supportCount) || '対応の度合いは施設によって異なります'}。`,
-        },
-        {
-            question: `${city}の病院は予約が必要ですか？`,
-            answer: `専門科や日本人クリニックは予約制が多いです。救急外来がある総合病院でも、軽症は待ち時間が長くなることがあります。掲載の電話番号か公式サイトで、当日の受付を確認してください。`,
-        },
-        {
-            question: `${city}で具合が悪くなったときの緊急番号は？`,
-            answer: emergencyLine
-                ? `${countryJa}では${emergencyLine}です。会話が難しい場合はホテルスタッフや同行者に番号を伝えてください。緊急でない受診先はこのページの一覧から選べます。`
-                : `命に関わる症状は現地の救急へ。緊急でない場合は、このページの日本語対応病院から連絡してください。`,
-        },
-    ];
-    const faqs = [...(guide?.faqs || []), ...defaultFaqs].filter(
-        (faq, index, list) => list.findIndex((item) => item.question === faq.question) === index
-    ).slice(0, 6);
-
-    return {
-        title,
-        h1: guide?.h1 || `${city}で日本語が通じる病院・クリニック`,
-        description,
-        intro,
-        faqs,
-        specialtyLabels: stats.specialtyLabels,
-        emergencyLine,
-        medicalCount: stats.medicalCount,
-        supportCount: stats.supportCount,
-        emergencyClinicCount: stats.emergencyClinicCount,
-        cityLinks: [],
-        countryLinks: [],
-    };
-}
-
-export function buildCountryCopy(opts: {
-    continentName: string;
-    countryName: string;
-    clinics: Clinic[];
-    embassies: Embassy[];
-}): DirectoryCopy {
-    const countryJa = countryLabel(opts.countryName);
-    const stats = summarizeClinics(opts.clinics);
-    const emergencyLine = emergencySummary(opts.countryName);
-    const cities = cityGroups(opts.clinics);
-    const specialties = specialtyPhrase(stats.specialtyLabels);
-    const cityNames = cities.slice(0, 6).map((item) => item.name).join('、');
-
-    const guide = COUNTRY_GUIDES[opts.countryName] || COUNTRY_GUIDES[countryJa];
-    const title = `${countryJa}で日本語が通じる病院・日本人クリニック`;
-    const description = [
-        `${countryJa}の日本語対応病院・クリニックを${opts.clinics.length}件掲載。`,
-        cityNames ? `${cityNames}など都市別に探せます。` : '',
-        specialties ? `${specialties}に対応する施設あり。` : '',
-        emergencyLine ? `緊急番号は${emergencyLine}。` : '',
-        '日本人医師・通訳の有無、24時間救急、連絡先をまとめています。',
-    ]
-        .filter(Boolean)
-        .join('');
-
-    const intro = [
-        `${countryJa}で日本語が通じる医療機関を${opts.clinics.length}件、${cities.length}都市分掲載しています。${supportPhrase(stats.medicalCount, stats.supportCount) || '日本語対応の内容は施設ごとに異なります'}。`,
-        cityNames ? `都市別では${cityNames}などから探せます。旅行中は都市ページ、在住の方は診療科と予約の取りやすさで絞ると早いです。` : '',
-        emergencyLine
-            ? `${countryJa}の主な緊急番号は${emergencyLine}です。救急と通常診療は分けて考えてください。`
-            : '',
-        ...(guide?.notes || []),
-        opts.embassies[0]
-            ? `現地の公的な相談先として${opts.embassies[0].name}の連絡先も掲載しています。`
-            : '',
-    ].filter(Boolean) as string[];
-
-    const defaultFaqs: DirectoryFaq[] = [
-        {
-            question: `${countryJa}に日本人の病院はありますか？`,
-            answer: `${countryJa}では日本語対応の病院・クリニックを${opts.clinics.length}件確認できます。日本人医師がいる施設と、通訳が付く施設があります。`,
-        },
-        {
-            question: `${countryJa}の救急番号は？`,
-            answer: emergencyLine
-                ? `${emergencyLine}です。緊急時はまずこの番号、日本語で相談したい場合は一覧の病院へ連絡してください。`
-                : `緊急時は現地の救急番号を使ってください。日本語での受診は、このページの施設一覧から選べます。`,
-        },
-        {
-            question: `どの都市から探せばいいですか？`,
-            answer: cities.length
-                ? `${countryJa}は${cities.map((item) => item.name).join('、')}のページに分かれています。いまいる街に近い都市を開いてください。`
-                : `${countryJa}の掲載施設はこのページにまとめています。`,
-        },
-    ];
-    const faqs = [...(guide?.faqs || []), ...defaultFaqs].filter(
-        (faq, index, list) => list.findIndex((item) => item.question === faq.question) === index
-    );
-
-    return {
-        title,
-        h1: `${countryJa}で日本語が通じる病院・クリニック`,
-        description,
-        intro,
-        faqs,
-        specialtyLabels: stats.specialtyLabels,
-        emergencyLine,
-        medicalCount: stats.medicalCount,
-        supportCount: stats.supportCount,
-        emergencyClinicCount: stats.emergencyClinicCount,
-        cityLinks: cities,
-        countryLinks: [],
-    };
-}
-
-export function buildContinentCopy(opts: { continentName: string; clinics: Clinic[] }): DirectoryCopy {
-    const continentJa = CONTINENT_JA[opts.continentName] || opts.continentName;
-    const stats = summarizeClinics(opts.clinics);
-    const countries = countryGroups(opts.clinics);
-    const countryNames = countries.slice(0, 8).map((item) => item.name).join('、');
-
-    const guide = CONTINENT_GUIDES[opts.continentName];
-    const title = `${continentJa}で日本語が通じる病院・クリニック（${countries.length}カ国・${opts.clinics.length}件）`;
-    const description = `${continentJa}で日本語が通じる病院・歯科・クリニックを${opts.clinics.length}件掲載。${countryNames}など${countries.length}カ国から、日本人医師・通訳の有無や24時間救急を確認できます。`;
-
-    const intro = [
-        `${continentJa}の日本語対応医療機関を${countries.length}カ国・${opts.clinics.length}件掲載しています。`,
-        countryNames ? `国別では${countryNames}などから探せます。実際の検索では「都市名＋日本語＋病院」で来る人が多いので、都市ページも用意しています。` : '',
-        `${supportPhrase(stats.medicalCount, stats.supportCount) || '日本語対応の内容は施設ごとに異なります'}。緊急時は国ごとの番号が違うため、国ページか緊急時ガイドもあわせて見てください。`,
-        ...(guide?.notes || []),
-    ].filter(Boolean) as string[];
-
-    const faqs: DirectoryFaq[] = [
-        {
-            question: `${continentJa}で日本語がわかる病院はありますか？`,
-            answer: `はい。${continentJa}では${opts.clinics.length}件を掲載しています。国や都市によって密度が違うので、行き先の国ページから見てください。`,
-        },
-        {
-            question: `国名だけで探してもいいですか？`,
-            answer: `国ページでも探せますが、「バンコク 日本語 病院」のように都市名で探す方が早く見つかります。`,
-        },
-    ];
-
-    return {
-        title,
-        h1: `${continentJa}で日本語が通じる病院・クリニック`,
-        description,
-        intro,
-        faqs,
-        specialtyLabels: stats.specialtyLabels,
-        emergencyLine: null,
-        medicalCount: stats.medicalCount,
-        supportCount: stats.supportCount,
-        emergencyClinicCount: stats.emergencyClinicCount,
-        cityLinks: cityGroups(opts.clinics).slice(0, 12),
-        countryLinks: countries,
-    };
+export function directoryCopy(place: string) {
+    const title = `${place}で日本語が通じる病院・クリニック`;
+    return { title, description: `${place}の日本語対応医療機関の住所・電話番号・診療科を確認できます。` };
 }
 
 export function breadcrumbJsonLd(items: { name: string; href?: string }[]) {

@@ -677,11 +677,10 @@
       "confidence": "medium"
     },
     "122": {
-      "website": "http://nipponmedical.com/",
       "phone": "(310) 575-4050",
       "phoneClean": "+13105754050",
-      "sourceUrl": "http://nipponmedical.com/",
-      "verifiedAt": "2026-03-27",
+      "sourceUrl": "https://www.la.us.emb-japan.go.jp/itpr_ja/MedicalInfoCoronavirus.html",
+      "verifiedAt": "2026-11-26",
       "confidence": "high"
     },
     "126": {
@@ -977,14 +976,6 @@
       "sourceUrl": "https://www.arzt-frankfurt.de/ja/dr-%E3%82%A8%E3%83%83%E3%82%AF%E3%83%8F%E3%83%BC%E3%83%88%EF%BC%86-dr-%E3%83%8A%E3%82%A4%E3%83%9E%E3%83%B3%E7%B7%8F%E5%90%88%E3%83%9B%E3%83%BC%E3%83%A0%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF/",
       "verifiedAt": "2026-03-27",
       "confidence": "high"
-    },
-    "198": {
-      "website": "https://www.mejiro-sola.com/eng/info.html",
-      "sourceUrl": "https://www.mejiro-sola.com/eng/info.html",
-      "verifiedAt": "2026-03-27",
-      "confidence": "high",
-      "phone": "03-5906-5092",
-      "phoneClean": "+81359065092"
     },
     "199": {
       "website": "https://hno-mitte-steglitz.de/",

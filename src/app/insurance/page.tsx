@@ -128,7 +128,7 @@ export default function InsuranceGuidePage() {
                         各社の公式ページで最新の条件を見てください。
                     </p>
                     <div className="mb-6">
-                        <EposCardCta body="年会費無料で、持っているだけで海外旅行傷害保険が自動付帯します。保険に未加入のまま出発するより、1枚持っておくだけで病気・ケガの治療費の備えになります。" />
+                        <EposCardCta />
                     </div>
                     <ul className="space-y-2 text-sm">
                         <li>

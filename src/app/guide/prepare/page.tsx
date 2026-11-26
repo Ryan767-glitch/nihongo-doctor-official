@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const faqs = [
     {
         question: 'クレジットカード付帯の保険だけで足りますか？',
-        answer: 'カード付帯保険は「利用付帯」（旅行代金をそのカードで払った場合のみ）のものが多く、補償額も限られます。エポスカードのように持っているだけで自動付帯するカードは例外です。補償額が心配な場合は、別途海外旅行保険との併用が安心です。',
+        answer: 'カードによって補償額と適用条件が異なります。通常のエポスカード（Visa付き）は対象の旅行代金をカードで支払うことが条件です。出発前に治療費の補償上限と支払い条件を確認してください。',
     },
     {
         question: 'eSIMはどのタイミングで買えばいいですか？',
@@ -149,7 +149,7 @@ export default function PrepareGuidePage() {
                     <section className="rounded-xl border bg-gray-50 p-5">
                         <h2 className="font-bold text-gray-800 mb-3">出発前チェックまとめ</h2>
                         <ul className="space-y-2 text-sm text-gray-600">
-                            <li>・海外旅行保険 or 保険付帯クレカを1つ用意した</li>
+                            <li>・海外旅行保険の加入状況、またはカード付帯保険の適用条件を確認した</li>
                             <li>・eSIMまたはWiFiの手配を済ませた</li>
                             <li>・保険会社の連絡先をスマホに保存した</li>
                             <li>・常備薬と既往症メモを用意した</li>

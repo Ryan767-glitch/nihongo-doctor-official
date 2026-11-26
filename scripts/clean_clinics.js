@@ -8,7 +8,7 @@ const countryPhoneCodes = {
     'タイ': '+66', 'ベトナム': '+84', 'マレーシア': '+60', 'インドネシア': '+62',
     'シンガポール': '+65', 'フィリピン': '+63', 'カンボジア': '+855', 'ミャンマー': '+95',
     'インド': '+91', '中国': '+86', '台湾': '+886', '韓国': '+82', '香港': '+852',
-    'オーストラリア': '+61', 'ニュージーランド': '+64', 'アメリカ': '+1', 'カナダ': '+1',
+    'オーストラリア': '+61', 'ニュージーランド': '+64', 'アメリカ': '+1', 'カナダ': '+1', 'Canada': '+1',
     'イギリス': '+44', 'ドイツ': '+49', 'フランス': '+33', 'イタリア': '+39',
     'オランダ': '+31', 'ベルギー': '+32', 'スイス': '+41', 'スペイン': '+34',
     'オーストリア': '+43', 'チェコ': '+420', 'ハンガリー': '+36', 'ポーランド': '+48',
@@ -26,7 +26,8 @@ function cleanPhone(rawPhone, country) {
     if (rawPhone.trim() === '131 450') return '131450'; // Special TIS number in Aus
 
     // Extract all digits
-    const digitMatch = rawPhone.match(/\d+/g);
+    const primaryPhone = country === 'Canada' ? rawPhone.split('/')[0] : rawPhone;
+    const digitMatch = primaryPhone.match(/\d+/g);
     if (!digitMatch) return '';
     let digits = digitMatch.join('');
 

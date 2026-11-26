@@ -1,13 +1,7 @@
 import { CreditCard } from 'lucide-react';
 import { TRAVEL_OFFERS } from '@/lib/affiliates';
 
-export function EposCardCta({
-    title = '年会費無料で海外旅行保険が自動付帯するカード',
-    body,
-}: {
-    title?: string;
-    body?: string;
-}) {
+export function EposCardCta() {
     const offer = TRAVEL_OFFERS.eposCard;
     return (
         <aside className="relative rounded-2xl border border-red-100 bg-gradient-to-br from-red-50/70 to-white p-5 sm:p-6">
@@ -19,9 +13,9 @@ export function EposCardCta({
             <div className="flex items-start gap-3">
                 <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
                 <div className="min-w-0">
-                    <h2 className="font-bold text-slate-800">{offer.name}｜{title}</h2>
+                    <h2 className="font-bold text-slate-800">{offer.name}｜{offer.short}</h2>
                     <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                        {body || offer.note}
+                        {offer.note}
                     </p>
                     <p className="mt-2 text-xs text-slate-500">{offer.coverage}</p>
                     <div className="mt-4">

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, Phone } from 'lucide-react';
 import { ClinicCard } from '@/components/features/ClinicCard';
-import { DirectoryFaq } from '@/components/features/DirectoryIntro';
+import { DirectoryFaq } from '@/components/features/DirectoryFaq';
 import { JsonLd } from '@/components/features/JsonLd';
 import { findEmergencyCountry } from '@/lib/seo';
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd, SITE_URL } from '@/lib/seo';
@@ -111,6 +111,11 @@ export default async function SymptomPage({ params }: PageProps) {
                             {symptom.advice.map((paragraph) => (
                                 <p key={paragraph.slice(0, 24)}>{paragraph}</p>
                             ))}
+                            {symptom.key === 'fever' && (
+                                <a className="text-primary underline" href="https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue">
+                                    WHOのデング熱と解熱剤に関する案内（英語）
+                                </a>
+                            )}
                         </div>
                     </section>
                     <section className="rounded-2xl border border-red-100 bg-red-50/60 p-5">

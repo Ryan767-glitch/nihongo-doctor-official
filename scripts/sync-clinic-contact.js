@@ -78,7 +78,7 @@ const MANUAL_SYNC = {
     '104': { website: 'https://mpshahhosp.org/' },
     '111': { website: 'https://reddingtonhospital.com/' },
     '112': { website: 'https://evercare.ng/' },
-    '122': { website: 'http://nipponmedical.com/', phone: '(310) 575-4050', phoneClean: '+13105754050' },
+    '122': { sourceUrl: 'https://www.la.us.emb-japan.go.jp/itpr_ja/MedicalInfoCoronavirus.html', phone: '(310) 575-4050', phoneClean: '+13105754050' },
     '130': { website: 'https://www.ucsfhealth.org/' },
     '132': { website: 'https://www.ucsfhealth.org/locations/parnassus' },
     '141': { website: 'https://www.manta.com/c/mmb6p6y/keio-northwestern-clinic', phone: '847-240-5346', phoneClean: '+18472405346' },
@@ -108,7 +108,6 @@ const MANUAL_SYNC = {
     '191': { website: 'https://www.sanfujinka-nakagawa.net/' },
     '192': { website: 'https://www.dock-nmc.de/', phone: '0211-159 839 22', phoneClean: '+4921115983922' },
     '195': { website: 'https://www.arzt-frankfurt.de/ja/dr-%E3%82%A8%E3%83%83%E3%82%AF%E3%83%8F%E3%83%BC%E3%83%88%EF%BC%86-dr-%E3%83%8A%E3%82%A4%E3%83%9E%E3%83%B3%E7%B7%8F%E5%90%88%E3%83%9B%E3%83%BC%E3%83%A0%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF/', phone: '0177 7611 122', phoneClean: '+491777611122' },
-    '198': { website: 'https://www.mejiro-sola.com/eng/info.html', phone: '03-5906-5092', phoneClean: '+81359065092' },
     '199': { website: 'https://hno-mitte-steglitz.de/', phone: '030 - 200 748 76', phoneClean: '+493020074876' },
     '200': { website: 'https://hno-mitte-steglitz.de/', phone: '030 - 791 12 98', phoneClean: '+49307911298' },
     '201': { website: 'https://japanclinic.nl/', phone: '06-3747-2097', phoneClean: '+31637472097' },
@@ -471,7 +470,7 @@ async function main() {
         if (manualEntry) {
             syncEntries[clinic.id] = {
                 ...manualEntry,
-                sourceUrl: manualEntry.website || clinic.website || clinic.googleMapsUrl,
+                sourceUrl: manualEntry.sourceUrl || manualEntry.website || clinic.website || clinic.googleMapsUrl,
                 verifiedAt: generatedAt.slice(0, 10),
                 confidence: 'high',
             };
