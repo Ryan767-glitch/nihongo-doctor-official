@@ -17,43 +17,7 @@ export default function EmergencyPage() {
 
                 <section className="mb-12">
                     <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
-                        <span className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center mr-3 text-sm">1</span>
-                        緊急時の初動フロー
-                    </h2>
-
-                    <div className="space-y-4">
-                        {steps.map((step) => {
-                            const Icon = step.icon;
-                            return (
-                                <div key={step.id} className="flex flex-col sm:flex-row gap-4 p-5 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors">
-                                    <div className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${step.color}`}>
-                                        <Icon className="w-6 h-6" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="font-bold text-gray-800 mb-1">
-                                            ステップ{step.id}: {step.title}
-                                        </h3>
-                                        <p className="text-sm text-gray-600 mb-3 leading-relaxed">
-                                            {step.description}
-                                        </p>
-                                        {step.link && (
-                                            <Link
-                                                href={step.link.href}
-                                                className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline bg-white px-3 py-1.5 rounded-md border border-gray-200 shadow-sm transition-all"
-                                            >
-                                                {step.link.label}
-                                            </Link>
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
-
-                <section>
-                    <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
-                        <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 text-sm">2</span>
+                        <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 text-sm">1</span>
                         国・地域別の緊急連絡先
                     </h2>
 
@@ -107,6 +71,42 @@ export default function EmergencyPage() {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                </section>
+
+                <section>
+                    <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <span className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center mr-3 text-sm">2</span>
+                        緊急時の初動フロー
+                    </h2>
+
+                    <div className="space-y-4">
+                        {steps.map((step) => {
+                            const Icon = step.icon;
+                            return (
+                                <div key={step.id} className="flex flex-col sm:flex-row gap-4 p-5 rounded-lg border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors">
+                                    <div className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${step.color}`}>
+                                        <Icon className="w-6 h-6" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="font-bold text-gray-800 mb-1">
+                                            ステップ{step.id}: {step.title}
+                                        </h3>
+                                        <p className="text-sm text-gray-600 mb-3 leading-relaxed">
+                                            {step.description}
+                                        </p>
+                                        {step.link && (
+                                            <Link
+                                                href={step.link.href}
+                                                className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline bg-white px-3 py-1.5 rounded-md border border-gray-200 shadow-sm transition-all"
+                                            >
+                                                {step.link.label}
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </section>
 

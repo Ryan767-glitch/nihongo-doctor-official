@@ -7,6 +7,7 @@ import { getPopularCities, getPublishedStats, publishedClinics } from "@/lib/cat
 import { getSymptomLinksForCity } from "@/lib/symptoms";
 import { getCitySlug } from "@/lib/slugs";
 import { COUNTRY_JA_MAP } from "@/lib/constants";
+import { siteLinks } from "@/lib/site-links";
 import { JsonLd } from "@/components/features/JsonLd";
 import { faqJsonLd } from "@/lib/seo";
 
@@ -86,14 +87,14 @@ export default function Home() {
             <span className="hidden sm:inline">出典：外務省『世界の医療事情』、各国大使館・総領事館、各医療機関の公開情報</span>
           </p>
           <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mt-5 sm:mt-7">
-            <Link href="/nearby" className="inline-flex items-center gap-2 bg-[#1aa3c7] text-white px-5 py-3 rounded-full font-semibold shadow-md">
-              <LocateFixed className="w-4 h-4" /> 現在地から近い病院
+            <Link href={siteLinks.nearby[0]} className="inline-flex items-center gap-2 bg-[#1aa3c7] text-white px-5 py-3 rounded-full font-semibold shadow-md">
+              <LocateFixed aria-hidden="true" className="w-4 h-4" /> {siteLinks.nearby[1]}
             </Link>
-            <Link href="/emergency" className="inline-flex items-center gap-2 bg-white/90 border border-white px-5 py-3 rounded-full font-semibold shadow-sm">
-              <PhoneCall className="w-4 h-4" /> 緊急時ガイド
+            <Link href={siteLinks.emergency[0]} className="inline-flex items-center gap-2 bg-white/90 border border-white px-5 py-3 rounded-full font-semibold shadow-sm">
+              <PhoneCall aria-hidden="true" className="w-4 h-4" /> {siteLinks.emergency[1]}
             </Link>
-            <Link href="/phrases" className="inline-flex items-center gap-2 bg-white/90 border border-white px-5 py-3 rounded-full font-semibold shadow-sm">
-              <BookOpen className="w-4 h-4" /> 医療フレーズ
+            <Link href={siteLinks.phrases[0]} className="inline-flex items-center gap-2 bg-white/90 border border-white px-5 py-3 rounded-full font-semibold shadow-sm">
+              <BookOpen aria-hidden="true" className="w-4 h-4" /> {siteLinks.phrases[1]}
             </Link>
           </div>
         </div>

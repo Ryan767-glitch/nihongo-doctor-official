@@ -1,4 +1,5 @@
 import { Disclaimer } from "@/components/layout/Disclaimer";
+import { siteLinks } from "@/lib/site-links";
 import Link from "next/link";
 
 const groups = [
@@ -11,7 +12,8 @@ const groups = [
             ["/oceania", "オセアニア"],
             ["/latin-america", "中南米"],
             ["/africa-middle-east", "アフリカ・中東"],
-            ["/nearby", "現在地から探す"],
+            siteLinks.nearby,
+            siteLinks.symptom,
         ],
     },
     {
@@ -29,19 +31,18 @@ const groups = [
     {
         title: "いざという時",
         links: [
-            ["/symptom", "症状から探す"],
-            ["/emergency", "緊急時ガイド"],
-            ["/embassy", "大使館・領事館"],
-            ["/phrases", "医療フレーズ集"],
-            ["/insurance", "海外保険ガイド"],
-            ["/guide", "病気・ケガ対策ガイド"],
+            siteLinks.emergency,
+            siteLinks.embassy,
+            siteLinks.phrases,
+            siteLinks.insurance,
+            siteLinks.guide,
         ],
     },
     {
         title: "このサイトについて",
         links: [
             ["/about", "運営者情報"],
-            ["/contact", "お問い合わせ"],
+            siteLinks.contact,
             ["/privacy", "プライバシーポリシー"],
             ["/terms", "利用規約"],
             ["/disclaimer", "免責事項"],

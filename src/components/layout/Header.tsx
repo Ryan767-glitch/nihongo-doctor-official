@@ -1,86 +1,134 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { BookOpen, ChevronRight, ClipboardList, HeartPulse, Landmark, LocateFixed, Mail, Menu, PhoneCall, Shield, X } from 'lucide-react';
 import { GlobalSearch } from '@/components/features/GlobalSearch';
+import { siteLinks } from '@/lib/site-links';
+
+type LinkKey = keyof typeof siteLinks;
+
+const desktopLinks: LinkKey[] = ['nearby', 'symptom', 'emergency', 'embassy', 'phrases', 'contact'];
+const mobileGroups: { title: string; links: LinkKey[] }[] = [
+    { title: '病院を探す', links: ['nearby', 'symptom'] },
+    { title: '緊急時の連絡先', links: ['emergency', 'embassy'] },
+    { title: '受診・渡航の準備', links: ['phrases', 'insurance', 'guide'] },
+];
+
+const icons = { nearby: LocateFixed, symptom: HeartPulse, emergency: PhoneCall, embassy: Landmark, phrases: BookOpen, contact: Mail, insurance: Shield, guide: ClipboardList };
+const focusStyle = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700';
 
 export function Header() {
+    const pathname = usePathname();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const disclosure = useRef<HTMLDivElement>(null);
+    const trigger = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (!isMenuOpen) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setIsMenuOpen(false);
+        const close = () => setIsMenuOpen(false);
+        const closeFromOutside = (event: PointerEvent) => {
+            if (event.target instanceof Node && !disclosure.current?.contains(event.target)) close();
         };
-        document.addEventListener('keydown', onKeyDown);
-        return () => document.removeEventListener('keydown', onKeyDown);
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                close();
+                trigger.current?.focus();
+            }
+        };
+        const desktop = window.matchMedia('(min-width: 80rem)');
+        document.addEventListener('pointerdown', closeFromOutside);
+        document.addEventListener('keydown', closeOnEscape);
+        desktop.addEventListener('change', close);
+        window.addEventListener('popstate', close);
+        window.addEventListener('open-global-search', close);
+        return () => {
+            document.removeEventListener('pointerdown', closeFromOutside);
+            document.removeEventListener('keydown', closeOnEscape);
+            desktop.removeEventListener('change', close);
+            window.removeEventListener('popstate', close);
+            window.removeEventListener('open-global-search', close);
+        };
     }, [isMenuOpen]);
+
+    function menuLink(key: LinkKey, mobile = false) {
+        const [href, label] = siteLinks[key];
+        const Icon = icons[key];
+        const current = pathname === href ? 'page' : pathname?.startsWith(href + '/') ? 'location' : undefined;
+        const color = key === 'emergency' ? 'text-red-700' : 'text-slate-700';
+        return (
+            <Link
+                key={key}
+                href={href}
+                aria-current={current}
+                onClick={mobile ? () => setIsMenuOpen(false) : undefined}
+                className={`flex items-center rounded-md transition-colors hover:bg-slate-50 ${focusStyle} ${color} ${current ? 'bg-slate-100 font-semibold' : ''} ${mobile ? 'min-h-11 w-full gap-3 px-2.5' : 'min-h-11 gap-1.5 px-2 whitespace-nowrap'}`}
+            >
+                <Icon aria-hidden="true" className={`shrink-0 ${mobile ? 'size-[18px]' : 'size-4'}`} />
+                {label}
+                {mobile && <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-slate-400" />}
+            </Link>
+        );
+    }
 
     return (
         <header className="w-full flex flex-col">
             <div className="fixed inset-x-0 top-0 z-50 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-sky-100/80 pt-[env(safe-area-inset-top)]">
-                <div className="container mx-auto max-w-7xl flex h-14 sm:h-16 items-center px-3 sm:px-4">
-                    <Link href="/" className="mr-3 sm:mr-6 flex min-w-0 items-center">
+                <div className="container mx-auto max-w-7xl flex h-14 sm:h-16 items-center gap-2 px-3 sm:px-4">
+                    <Link href="/" className={`mr-auto flex min-w-0 items-center rounded ${focusStyle}`}>
                         <span className="font-bold text-[15px] sm:text-xl tracking-tight text-foreground truncate">
                             にほんごドクター<span className="text-primary">.com</span>
                         </span>
                     </Link>
 
-                    <div className="flex flex-1 items-center justify-end space-x-4">
-                        <nav className="hidden md:flex items-center space-x-5 lg:space-x-6 text-sm font-medium text-muted-foreground mr-4">
-                            <Link href="/nearby" className="hover:text-primary transition-colors whitespace-nowrap">現在地から探す</Link>
-                            <Link href="/symptom" className="hover:text-primary transition-colors whitespace-nowrap">症状から探す</Link>
-                            <Link href="/emergency" className="hover:text-primary transition-colors whitespace-nowrap">緊急時</Link>
-                            <Link href="/embassy" className="hover:text-primary transition-colors whitespace-nowrap">大使館</Link>
-                            <Link href="/phrases" className="hover:text-primary transition-colors whitespace-nowrap">フレーズ集</Link>
-                            <Link href="/contact" className="hover:text-primary transition-colors whitespace-nowrap">お問い合わせ</Link>
+                    <nav aria-label="メインメニュー" className="hidden xl:flex items-center gap-1 text-sm font-medium">
+                        {desktopLinks.map((key) => menuLink(key))}
+                    </nav>
+
+                    <GlobalSearch variant="icon" />
+                    <div
+                        ref={disclosure}
+                        className="xl:hidden"
+                        onBlur={(event) => {
+                            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsMenuOpen(false);
+                        }}
+                    >
+                        <button
+                            ref={trigger}
+                            type="button"
+                            className={`flex min-h-11 items-center gap-1 px-2 rounded-md text-sm font-medium hover:bg-muted ${focusStyle}`}
+                            onClick={() => setIsMenuOpen((open) => !open)}
+                            aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'}
+                            aria-expanded={isMenuOpen}
+                            aria-controls="mobile-nav"
+                        >
+                            {isMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+                            メニュー
+                        </button>
+                        <nav
+                            id="mobile-nav"
+                            aria-label="メインメニュー"
+                            hidden={!isMenuOpen}
+                            className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-y border-slate-200 bg-white shadow-md"
+                        >
+                            <div className="mx-auto max-w-2xl px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm font-medium">
+                                {mobileGroups.map((group) => (
+                                    <div key={group.title} className="border-b border-slate-100 py-2">
+                                        <p className="px-2.5 text-xs font-semibold text-slate-500">{group.title}</p>
+                                        <div className="sm:grid sm:grid-cols-2 sm:gap-x-3">
+                                            {group.links.map((key) => menuLink(key, true))}
+                                        </div>
+                                    </div>
+                                ))}
+                                <div className="pt-1">{menuLink('contact', true)}</div>
+                            </div>
                         </nav>
-
-                        <div className="flex items-center gap-2">
-                            <GlobalSearch variant="icon" />
-
-                            <button
-                                className="md:hidden p-2 rounded-md hover:bg-muted transition-colors"
-                                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                                aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'}
-                                aria-expanded={isMenuOpen}
-                                aria-controls="mobile-nav"
-                            >
-                                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                            </button>
-                        </div>
                     </div>
                 </div>
-
-                {isMenuOpen && (
-                    <div id="mobile-nav" className="md:hidden border-t border-border bg-background animate-in slide-in-from-top duration-200">
-                        <nav className="flex flex-col p-4 space-y-2 text-sm font-medium">
-                            {[
-                                ['/nearby', '現在地から探す'],
-                                ['/symptom', '症状から探す'],
-                                ['/emergency', '緊急時'],
-                                ['/embassy', '大使館'],
-                                ['/phrases', 'フレーズ集'],
-                                ['/insurance', '海外保険'],
-                                ['/guide', '病気・ケガ対策ガイド'],
-                                ['/contact', 'お問い合わせ'],
-                            ].map(([href, label]) => (
-                                <Link
-                                    key={href}
-                                    href={href}
-                                    className="hover:text-primary transition-colors py-3 min-h-[48px] flex items-center border-b border-border/50 last:border-b-0"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    {label}
-                                </Link>
-                            ))}
-                        </nav>
-                    </div>
-                )}
             </div>
 
-            <div className="h-14 sm:h-16 shrink-0" />
+            <div className="h-[calc(3.5rem+env(safe-area-inset-top))] sm:h-[calc(4rem+env(safe-area-inset-top))] shrink-0" />
 
             <div className="border-b border-sky-100/70 bg-white overflow-x-auto scrollbar-hide">
                 <div className="container mx-auto max-w-7xl px-4 flex items-center justify-start h-10 gap-5 sm:gap-6 text-sm font-medium text-slate-500 whitespace-nowrap pr-8">
