@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle2, CreditCard, Pill, Smartphone, Wifi } from 'lucide-react';
 import { EposCardCta } from '@/components/features/EposCardCta';
-import { EsimCta } from '@/components/features/EsimCta';
 import { JsonLd } from '@/components/features/JsonLd';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL } from '@/lib/seo';
 
@@ -99,7 +98,6 @@ export default function PrepareGuidePage() {
                             病院を探す・保険デスクに連絡する・地図を見る。体調不良時ほど通信が必要です。
                             到着直後からつながるeSIMを出発前に入れておくか、空港でレンタルWiFiを受け取る方法があります。
                         </p>
-                        <EsimCta continentSlug="asia" />
                     </section>
 
                     <section className="mb-10">

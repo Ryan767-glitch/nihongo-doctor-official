@@ -34,7 +34,6 @@ const groups = [
             ["/embassy", "大使館・領事館"],
             ["/phrases", "医療フレーズ集"],
             ["/insurance", "海外保険ガイド"],
-            ["/esim", "海外eSIM"],
             ["/guide", "病気・ケガ対策ガイド"],
         ],
     },

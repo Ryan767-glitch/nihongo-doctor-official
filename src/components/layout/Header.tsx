@@ -34,7 +34,6 @@ export function Header() {
                             <Link href="/emergency" className="hover:text-primary transition-colors whitespace-nowrap">緊急時</Link>
                             <Link href="/embassy" className="hover:text-primary transition-colors whitespace-nowrap">大使館</Link>
                             <Link href="/phrases" className="hover:text-primary transition-colors whitespace-nowrap">フレーズ集</Link>
-                            <Link href="/esim" className="hover:text-primary transition-colors whitespace-nowrap">eSIM</Link>
                             <Link href="/contact" className="hover:text-primary transition-colors whitespace-nowrap">お問い合わせ</Link>
                         </nav>
 
@@ -63,7 +62,6 @@ export function Header() {
                                 ['/emergency', '緊急時'],
                                 ['/embassy', '大使館'],
                                 ['/phrases', 'フレーズ集'],
-                                ['/esim', 'eSIM'],
                                 ['/insurance', '海外保険'],
                                 ['/guide', '病気・ケガ対策ガイド'],
                                 ['/contact', 'お問い合わせ'],

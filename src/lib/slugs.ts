@@ -204,6 +204,7 @@ const CLINIC_SLUG_BY_ID: Record<string, string> = {
     '186': 'dr-inazuma',
     '204': 'dr-suzuki-risako',
     '208': 'hopitaux-universitaires-geneve',
+    '209': 'ac-clinic-barcelona',
     '247': 'ian-matras-dental',
     '248': 'japanese-dental-support',
     '261': 'north-canberra-hospital',
