@@ -35,6 +35,7 @@ export interface Clinic {
     lng?: number;
     lastReviewedAt?: string;
     sourceName?: string;
+    sourceUrl?: string;
 }
 
 export interface OpeningHours {

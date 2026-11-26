@@ -19,6 +19,8 @@ export type NearbyPlace = {
 };
 
 const EXTRA_ALIASES: Record<string, string> = {
+    gurgaon: 'グルガオン',
+    グルグラム: 'グルガオン',
     bangkok: 'バンコク',
     pattaya: 'パタヤ',
     phuket: 'プーケット',
@@ -161,10 +163,7 @@ export function listNearbyPlaces(): NearbyPlace[] {
                 displayCity,
                 CITY_MAP[clinic.city],
                 CITY_MAP[displayCity],
-                getCitySlug(clinic.city),
-                countryJa,
-                COUNTRY_MAP[clinic.country],
-                clinic.country
+                getCitySlug(clinic.city)
             ),
         });
     }
@@ -180,14 +179,13 @@ export function resolveCityOrigin(query: string): NearbyOrigin | null {
     const aliasedCity = EXTRA_ALIASES[normalized];
     const places = listNearbyPlaces();
 
-    const match = places.find((place) => {
-        if (aliasedCity && (place.city === aliasedCity || place.displayCity === aliasedCity)) return true;
-        return place.aliases.some((alias) => {
-            if (alias === normalized) return true;
-            if (normalized.startsWith(`${alias} `)) return true;
-            return normalized.length >= 2 && alias.startsWith(normalized);
-        });
-    });
+    const exact = places.find((place) =>
+        place.city === aliasedCity || place.displayCity === aliasedCity || place.aliases.includes(normalized)
+    );
+    if (!exact && resolveCountryName(query)) return null;
+    const match = exact ?? places.find((place) => place.aliases.some((alias) =>
+        normalized.startsWith(`${alias} `) || (normalized.length >= 2 && alias.startsWith(normalized))
+    ));
     if (match) {
         return { ...match.coords, source: 'city', label: match.label };
     }
@@ -198,6 +196,7 @@ export function resolveCityOrigin(query: string): NearbyOrigin | null {
 export function queryIsOnlyPlaceName(query: string) {
     const normalized = normalizeNearbyQuery(query);
     if (!normalized) return false;
+    if (EXTRA_ALIASES[normalized]) return true;
     const origin = resolveCityOrigin(query);
     if (!origin) return false;
     const places = listNearbyPlaces();

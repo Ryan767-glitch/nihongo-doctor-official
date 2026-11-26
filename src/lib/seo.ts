@@ -179,7 +179,6 @@ export function medicalClinicJsonLd(clinic: Clinic, name: string, path: string) 
         availableLanguage: ['Japanese', 'ja'],
         openingHours: clinic.hoursDescription || undefined,
         sameAs: clinic.website || undefined,
-        isAcceptingNewPatients: true,
     };
 }
 
@@ -190,10 +189,10 @@ export function clinicPageCopy(clinic: Clinic, name: string) {
     const title = `${name}｜${city}の日本語対応病院`;
     const description = [
         `${countryJa}・${city}の${name}。`,
-        clinic.japaneseSupportDetails ? `${clinic.japaneseSupportDetails}。` : '日本語対応の医療機関です。',
+        clinic.japaneseSupportDetails ? `${clinic.japaneseSupportDetails.replace(/。$/, '')}。` : '日本語対応の医療機関です。',
         specialties ? `${specialties}に対応。` : '',
         clinic.phone ? `電話 ${clinic.phone}。` : '',
-        '住所・診療時間・公式サイトを掲載しています。',
+        clinic.website ? '住所・診療時間・公式サイトを掲載しています。' : '住所と受診案内を掲載しています。',
     ]
         .filter(Boolean)
         .join('');

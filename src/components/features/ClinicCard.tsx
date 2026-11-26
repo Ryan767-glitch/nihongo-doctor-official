@@ -93,10 +93,10 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
         if (language === 'ja') return details;
 
         const features = [];
-        if (details.includes('医師') || details.includes('Dr')) features.push('Japanese Doctor');
-        if (details.includes('看護師') || details.includes('Nurse')) features.push('Japanese Nurse');
+        if (clinic.supportLevel === 'medical') features.push('Consultation in Japanese');
+        if (/日本人看護師|日本語を話す看護師/.test(details)) features.push('Japanese-speaking Nurse');
         if (details.includes('通訳') || details.includes('interpreter')) features.push('Interpreter Available');
-        if (details.includes('スタッフ')) features.push('Japanese Staff');
+        if (/日本人スタッフ|日本語(?:を話す|対応)?スタッフ/.test(details)) features.push('Japanese-speaking Staff');
         if (details.includes('キャッシュレス')) features.push('Cashless OK');
         if (details.includes('日本語')) features.push('Japanese Speaking');
 
@@ -230,7 +230,7 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
                         </div>
                         {clinic.supportLevel === 'medical' && (
                             <span className="shrink-0 bg-emerald-100 text-emerald-700 text-[10px] px-2 py-1 rounded-full font-bold border border-emerald-200">
-                                {t('日本語診察', 'Japanese Doctor')}
+                                {t('日本語診察', 'Consultation in Japanese')}
                             </span>
                         )}
                         {clinic.supportLevel === 'support' && (

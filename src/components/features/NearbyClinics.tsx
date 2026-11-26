@@ -283,7 +283,11 @@ export function NearbyClinics() {
                     <div key={clinic.id} className="relative">
                         {Number.isFinite(distanceKm) && (
                             <span className="absolute top-4 right-4 z-10 text-xs font-semibold bg-white/90 border rounded-full px-2 py-1">
-                                約{distanceLabel(distanceKm)}
+                                {typeof clinic.lat === 'number' && typeof clinic.lng === 'number'
+                                    ? `約${distanceLabel(distanceKm)}`
+                                    : effectiveOrigin?.source === 'city' && distanceKm === 0
+                                        ? '選択した都市内'
+                                        : `都市中心まで 約${distanceLabel(distanceKm)}`}
                             </span>
                         )}
                         <ClinicCard clinic={clinic} colorTheme={stringToColor(clinic.country)} />

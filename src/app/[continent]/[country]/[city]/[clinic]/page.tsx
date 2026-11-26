@@ -112,8 +112,8 @@ export default async function ClinicPage({ params }: PageProps) {
                 )}
                 <p className="text-sm text-slate-600 leading-relaxed mb-4">
                     {countryJa}・{cityLabel}にある日本語対応の医療機関です。
-                    {record.japaneseSupportDetails ? `${record.japaneseSupportDetails}。` : ''}
-                    受診前に予約の要否と保険の使い方を、電話または公式サイトで確認してください。
+                    {record.japaneseSupportDetails ? `${record.japaneseSupportDetails.replace(/。$/, '')}。` : ''}
+                    受診前に予約の要否と保険の使い方を確認してください。
                 </p>
 
                 <div className="grid gap-4 text-sm">
@@ -168,6 +168,11 @@ export default async function ClinicPage({ params }: PageProps) {
 
                     {record.notes && (
                         <p className="text-sm text-muted-foreground border-t pt-3">備考: {record.notes}</p>
+                    )}
+                    {record.sourceUrl && record.sourceName && (
+                        <p className="text-sm text-muted-foreground">
+                            出典　<a href={record.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">{record.sourceName}</a>
+                        </p>
                     )}
                 </div>
 

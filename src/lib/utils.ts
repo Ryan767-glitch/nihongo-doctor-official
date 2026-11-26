@@ -49,7 +49,7 @@ export function getCountryFlag(countryName: string): string {
         "ノルウェー": "🇳🇴", "Norway": "🇳🇴",
         "ポルトガル": "🇵🇹", "Portugal": "🇵🇹",
         "ポーランド": "🇵🇱", "Poland": "🇵🇱",
-        "チェコ": "🇨🇿", "Czech Republic": "🇨🇿",
+        "チェコ": "🇨🇿", "Czech Republic": "🇨🇿", "Czechia": "🇨🇿",
         "ギリシャ": "🇬🇷", "Greece": "🇬🇷",
         "アイルランド": "🇮🇪", "Ireland": "🇮🇪",
         "ハンガリー": "🇭🇺", "Hungary": "🇭🇺",
@@ -62,6 +62,8 @@ export function getCountryFlag(countryName: string): string {
 
         // Latin America
         "メキシコ": "🇲🇽", "Mexico": "🇲🇽",
+        "パラグアイ": "🇵🇾", "Paraguay": "🇵🇾",
+        "ボリビア": "🇧🇴", "Bolivia": "🇧🇴",
         "ブラジル": "🇧🇷", "Brazil": "🇧🇷",
         "アルゼンチン": "🇦🇷", "Argentina": "🇦🇷",
         "チリ": "🇨🇱", "Chile": "🇨🇱",

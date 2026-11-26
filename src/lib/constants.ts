@@ -1,4 +1,10 @@
 export const COUNTRY_MAP: Record<string, string> = {
+    'メキシコ': 'Mexico',
+    'インド': 'India',
+    'チェコ': 'Czechia',
+    'ネパール': 'Nepal',
+    'パラグアイ': 'Paraguay',
+    'ボリビア': 'Bolivia',
     'タイ': 'Thailand',
     'ベトナム': 'Vietnam',
     'マレーシア': 'Malaysia',
@@ -42,6 +48,12 @@ export const COUNTRY_MAP: Record<string, string> = {
 };
 
 export const COUNTRY_JA_MAP: Record<string, string> = {
+    'Mexico': 'メキシコ',
+    'India': 'インド',
+    'Czechia': 'チェコ',
+    'Nepal': 'ネパール',
+    'Paraguay': 'パラグアイ',
+    'Bolivia': 'ボリビア',
     'United States': 'アメリカ',
     'Canada': 'カナダ',
     'UAE': 'アラブ首長国連邦',
@@ -175,6 +187,14 @@ export const SPECIALTY_MAP: Record<string, string> = {
 };
 
 export const CITY_MAP: Record<string, string> = {
+    "メキシコシティ": "Mexico City",
+    "グルガオン": "Gurugram",
+    "プラハ": "Prague",
+    "カトマンズ": "Kathmandu",
+    "アスンシオン": "Asunción",
+    "マンダウエ": "Mandaue",
+    "ラパス": "La Paz",
+    "サンタクルス": "Santa Cruz de la Sierra",
     "シンガポール": "Singapore",
     "ソウル": "Seoul",
     "釜山": "Busan",
@@ -260,6 +280,8 @@ export const CITY_MAP: Record<string, string> = {
 };
 
 export const COUNTRY_CODES: Record<string, string> = {
+    'メキシコ': 'mx', 'インド': 'in', 'チェコ': 'cz', 'ネパール': 'np', 'パラグアイ': 'py', 'ボリビア': 'bo',
+    'Czechia': 'cz', 'Paraguay': 'py', 'Bolivia': 'bo',
     'インドネシア': 'id', 'カンボジア': 'kh', 'タイ': 'th',
     'フィリピン': 'ph', 'ベトナム': 'vn', 'マレーシア': 'my',
     'ミャンマー': 'mm', 'ラオス': 'la', '中国': 'cn',

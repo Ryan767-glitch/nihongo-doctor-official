@@ -3,6 +3,18 @@ import { Clinic } from '@/types';
 export type Coordinates = { lat: number; lng: number };
 
 const CITY_COORDINATES: Record<string, Coordinates> = {
+    // City reference points from GeoNames (CC BY 4.0), rounded to 0.01 degrees.
+    メキシコシティ: { lat: 19.43, lng: -99.13 },
+    グルガオン: { lat: 28.46, lng: 77.03 },
+    プラハ: { lat: 50.09, lng: 14.42 },
+    パース: { lat: -31.95, lng: 115.86 },
+    カトマンズ: { lat: 27.7, lng: 85.32 },
+    アスンシオン: { lat: -25.29, lng: -57.65 },
+    上海: { lat: 31.22, lng: 121.46 },
+    セブ: { lat: 10.32, lng: 123.89 },
+    マンダウエ: { lat: 10.32, lng: 123.92 },
+    ラパス: { lat: -16.5, lng: -68.15 },
+    サンタクルス: { lat: -17.79, lng: -63.18 },
     バンコク: { lat: 13.7563, lng: 100.5018 },
     シラチャ: { lat: 13.1738, lng: 100.9311 },
     チェンマイ: { lat: 18.7883, lng: 98.9853 },
