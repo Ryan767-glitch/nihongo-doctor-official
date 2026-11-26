@@ -1,13 +1,20 @@
 import { publishedClinics } from '@/lib/catalog';
 import { CITY_MAP, COUNTRY_JA_MAP, COUNTRY_MAP } from '@/lib/constants';
-import { getClinicCoordinates, haversineKm, type Coordinates } from '@/lib/geo';
+import { getCityCoordinates, getClinicCoordinates, haversineKm, type Coordinates } from '@/lib/geo';
 import { getCityDisplayName, getCitySlug } from '@/lib/slugs';
 import { Clinic } from '@/types';
 
-export type NearbyOrigin = Coordinates & {
-    source: 'gps' | 'city';
+export type CityOrigin = Coordinates & {
+    source: 'city';
     label: string;
+    displayCity: string;
+    country: string;
 };
+
+export type NearbyOrigin = CityOrigin | (Coordinates & { source: 'gps'; label: string });
+
+export const NEARBY_RADIUS_KM = 80;
+export type NearbyResult = { clinic: Clinic; distanceKm: number };
 
 export type NearbyPlace = {
     city: string;
@@ -144,7 +151,7 @@ export function listNearbyPlaces(): NearbyPlace[] {
     const places: NearbyPlace[] = [];
 
     for (const clinic of publishedClinics) {
-        const coords = getClinicCoordinates(clinic);
+        const coords = getCityCoordinates(clinic.city);
         if (!coords) continue;
         const key = `${clinic.country}|${clinic.city}`;
         if (seen.has(key)) continue;
@@ -172,7 +179,7 @@ export function listNearbyPlaces(): NearbyPlace[] {
     return places;
 }
 
-export function resolveCityOrigin(query: string): NearbyOrigin | null {
+export function resolveCityOrigin(query: string): CityOrigin | null {
     const normalized = normalizeNearbyQuery(query);
     if (!normalized) return null;
 
@@ -180,14 +187,14 @@ export function resolveCityOrigin(query: string): NearbyOrigin | null {
     const places = listNearbyPlaces();
 
     const exact = places.find((place) =>
-        place.city === aliasedCity || place.displayCity === aliasedCity || place.aliases.includes(normalized)
+        place.city === aliasedCity || place.displayCity === aliasedCity || place.aliases.includes(normalized) || normalizeNearbyQuery(place.label) === normalized
     );
     if (!exact && resolveCountryName(query)) return null;
     const match = exact ?? places.find((place) => place.aliases.some((alias) =>
         normalized.startsWith(`${alias} `) || (normalized.length >= 2 && alias.startsWith(normalized))
     ));
     if (match) {
-        return { ...match.coords, source: 'city', label: match.label };
+        return { ...match.coords, source: 'city', label: match.label, displayCity: match.displayCity, country: match.country };
     }
 
     return null;
@@ -199,6 +206,7 @@ export function queryIsOnlyPlaceName(query: string) {
     if (EXTRA_ALIASES[normalized]) return true;
     const origin = resolveCityOrigin(query);
     if (!origin) return false;
+    if (normalizeNearbyQuery(origin.label) === normalized) return true;
     const places = listNearbyPlaces();
     return places.some((place) => place.label === origin.label && place.aliases.includes(normalized));
 }
@@ -236,6 +244,34 @@ export function clinicMatchesQuery(clinic: Clinic, query: string) {
         ...(clinic.specialties || [])
     ).join(' ');
     return normalized.split(' ').filter(Boolean).every((token) => haystack.includes(token));
+}
+
+export function groupCityResults(results: NearbyResult[], origin: CityOrigin) {
+    const local: NearbyResult[] = [];
+    const otherCities = new Map<string, { city: string; km: number; results: NearbyResult[] }>();
+    for (const result of results) {
+        const { clinic } = result;
+        if (clinic.country !== origin.country) continue;
+        const city = getCityDisplayName(clinic.city);
+        if (city === origin.displayCity) {
+            local.push(result);
+            continue;
+        }
+        const group = otherCities.get(city);
+        if (group) {
+            group.results.push(result);
+        } else {
+            const center = getCityCoordinates(clinic.city);
+            const km = center ? haversineKm(origin, center) : Number.POSITIVE_INFINITY;
+            otherCities.set(city, { city, km, results: [result] });
+        }
+    }
+    const sorted = [...otherCities.values()].sort((a, b) => a.km - b.km);
+    return {
+        local,
+        nearby: sorted.filter((group) => group.km <= NEARBY_RADIUS_KM),
+        distant: sorted.filter((group) => group.km > NEARBY_RADIUS_KM),
+    };
 }
 
 export function featuredNearbyCities() {

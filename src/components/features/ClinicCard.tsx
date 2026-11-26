@@ -1,13 +1,12 @@
 "use client";
 
 import { Clinic } from '@/types';
-import { MapPin, Phone, Clock, CreditCard, Ambulance, Info, Map } from 'lucide-react';
-import { checkIsOpen, themeTopBorder } from '@/lib/utils';
+import { MapPin, Phone, CreditCard, Info, Map } from 'lucide-react';
+import { themeTopBorder } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COUNTRY_MAP, COUNTRY_JA_MAP, SPECIALTY_MAP, CITY_MAP } from '@/lib/constants';
-import { getHoursReviewState, hasVerifiedOfficialHours } from '@/lib/clinic-hours';
 import { getCityDisplayName, getClinicHref } from '@/lib/slugs';
-import { OpenStatusDot } from '@/components/features/OpenStatusDot';
+import { ClinicServiceHours } from '@/components/features/OpenStatusDot';
 import Link from 'next/link';
 
 interface ClinicCardProps {
@@ -18,11 +17,6 @@ interface ClinicCardProps {
 
 export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProps) {
     const { t, language } = useLanguage();
-    const VAGUE_HOURS_RE = /要確認|要問合|要問い合わせ|要電話|要予約|完全予約制|拠点による|中心|早朝〜夜間/;
-    const normalizedHoursDescription = clinic.hoursDescription?.replace(/\s+/g, '');
-    const showsEmergencyHoursLabel =
-        !!normalizedHoursDescription && /24.*救急|救急.*24/.test(normalizedHoursDescription);
-
     const translateCountry = (c: string) => {
         if (language === 'ja') {
             return COUNTRY_JA_MAP[c] || c;
@@ -83,11 +77,6 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
         else if (clinic.nameJa !== primaryName) secondaryName = normalizeInlineText(clinic.nameJa);
     }
 
-    const isOpen = checkIsOpen(clinic.openingHours, clinic.timeZone);
-    const reviewState = getHoursReviewState(clinic);
-    const hasVerifiedHours = hasVerifiedOfficialHours(clinic);
-    const hasSpecificHoursDescription = !!clinic.hoursDescription && !VAGUE_HOURS_RE.test(clinic.hoursDescription);
-
     const getJapaneseSupportSummary = (details?: string) => {
         if (!details) return null;
         if (language === 'ja') return details;
@@ -104,7 +93,6 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
     };
 
     const supportSummary = getJapaneseSupportSummary(clinic.japaneseSupportDetails);
-    const displayHoursDescription = normalizeMultilineMeta(clinic.hoursDescription);
     const displayAddress = normalizeMultilineMeta(clinic.address);
     const displayPhone = normalizeMultilineMeta(clinic.phone);
 
@@ -164,45 +152,6 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
                             {translateCountry(clinic.country)} / {translateCity(clinic.city)}
                         </span>
 
-                        {clinic.openingHours ? (
-                            isOpen ? (
-                                <span
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700"
-                                    title={hasVerifiedHours && clinic.hoursVerifiedAt ? `${t('公式サイト確認日', 'Verified')}: ${clinic.hoursVerifiedAt}` : undefined}
-                                >
-                                    <span className="w-2 h-2 rounded-full bg-green-600 animate-pulse" />
-                                    {t('診療中', 'Open Now')}
-                                </span>
-                            ) : (
-                                <span
-                                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500"
-                                    title={hasVerifiedHours && clinic.hoursVerifiedAt ? `${t('公式サイト確認日', 'Verified')}: ${clinic.hoursVerifiedAt}` : undefined}
-                                >
-                                    {t('診療時間外', 'Closed')}
-                                </span>
-                            )
-                        ) : reviewState && !hasSpecificHoursDescription ? (
-                            <span
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 truncate max-w-[220px]"
-                                title={reviewState.verifiedAt ? `${t('最終確認', 'Last checked')}: ${reviewState.verifiedAt}` : clinic.hoursDescription}
-                            >
-                                <Clock className="w-3 h-3" />
-                                {t('営業時間要確認', 'Hours need review')}
-                            </span>
-                        ) : clinic.hoursDescription && !(clinic.emergencyAvailable && showsEmergencyHoursLabel) ? (
-                            <span className="inline-flex max-w-[220px] items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-600" title={displayHoursDescription}>
-                                <Clock className="h-3 w-3 shrink-0" />
-                                <span className="truncate">{displayHoursDescription}</span>
-                            </span>
-                        ) : null}
-
-                        {clinic.emergencyAvailable && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                                <Ambulance className="w-3 h-3" />
-                                {t('24時間救急', '24H Emergency')}
-                            </span>
-                        )}
-
                         {clinic.cashlessAvailable && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
                                 <CreditCard className="w-3 h-3" />
@@ -214,7 +163,6 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
                     <div className="flex justify-between items-start gap-2">
                         <div className="min-w-0">
                             <h3 className="flex items-start gap-2 font-bold text-lg leading-tight transition-colors group-hover:text-primary">
-                                <OpenStatusDot clinic={clinic} showLabel={false} />
                                 <Link href={getClinicHref(clinic)} className="min-w-0 hover:underline">
                                     <span className="break-keep">{primaryName}</span>
                                 </Link>
@@ -230,12 +178,12 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
                         </div>
                         {clinic.supportLevel === 'medical' && (
                             <span className="shrink-0 bg-emerald-100 text-emerald-700 text-[10px] px-2 py-1 rounded-full font-bold border border-emerald-200">
-                                {t('日本語診察', 'Consultation in Japanese')}
+                                {t('日本語で診察', 'Consultation in Japanese')}
                             </span>
                         )}
                         {clinic.supportLevel === 'support' && (
                             <span className="shrink-0 bg-blue-100 text-blue-700 text-[10px] px-2 py-1 rounded-full font-bold border border-blue-200">
-                                {t('日本語サポート', 'Japanese Support')}
+                                {t('通訳・受付サポート', 'Interpreter or reception support')}
                             </span>
                         )}
                         {clinic.supportLevel === 'none' && (
@@ -248,6 +196,7 @@ export function ClinicCard({ clinic, colorTheme, isHighlighted }: ClinicCardProp
             </div>
 
             <div className="space-y-3 text-sm flex-1 mt-2">
+                <ClinicServiceHours clinic={clinic} />
                 {supportSummary && (
                     <div className="bg-muted p-3 rounded-lg text-muted-foreground text-xs leading-relaxed">
                         <span className="font-semibold text-foreground flex items-center gap-1 mb-1">

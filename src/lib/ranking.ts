@@ -1,11 +1,12 @@
 import { Clinic } from '@/types';
+import { isTwentyFourHourEmergency } from '@/lib/open-status';
 import { getSymptomCityIndex, SymptomCity } from '@/lib/symptoms';
 
 export function scoreClinic(clinic: Clinic) {
     const support = clinic.supportLevel === 'medical' ? 3 : clinic.supportLevel === 'support' ? 2 : 1;
     return (
         support * 10 +
-        (clinic.emergencyAvailable ? 4 : 0) +
+        (isTwentyFourHourEmergency(clinic) ? 4 : 0) +
         (clinic.cashlessAvailable ? 3 : 0) +
         (clinic.japaneseSupportDetails ? 2 : 0) +
         (clinic.website ? 1 : 0) +
@@ -21,7 +22,7 @@ export function clinicHighlights(clinic: Clinic) {
     const tags: string[] = [];
     if (clinic.supportLevel === 'medical') tags.push('日本語で診察');
     if (clinic.supportLevel === 'support') tags.push('日本語サポートあり');
-    if (clinic.emergencyAvailable) tags.push('24時間救急');
+    if (isTwentyFourHourEmergency(clinic)) tags.push('24時間救急');
     if (clinic.cashlessAvailable) tags.push('キャッシュレス対応');
     if (clinic.japaneseSupportDetails) tags.push(clinic.japaneseSupportDetails);
     return tags;

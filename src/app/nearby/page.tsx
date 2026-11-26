@@ -29,7 +29,7 @@ const faqs = [
     },
     {
         question: '日本語が通じる病院だけ出ますか？',
-        answer: 'このサイトに掲載している日本語対応の病院・クリニックだけを距離順に並べます。現地の一般病院すべてではありません。',
+        answer: '日本語対応の掲載施設を表示します。都市名で探すと、その街の施設と同じ国の近隣都市の施設を順に確認できます。',
     },
     {
         question: '緊急のときはこれを使えばいいですか？',
@@ -49,7 +49,7 @@ export default function NearbyPage() {
             <JsonLd data={faqJsonLd(faqs)} />
             <h1 className="text-3xl font-bold mb-3">現在地から近い日本語対応病院</h1>
             <p className="text-muted-foreground mb-4 leading-relaxed">
-                いまいる場所、または都市名から、日本語が通じる病院を近い順に出します。位置情報はブラウザ内だけで距離計算に使い、サーバーには送りません。
+                現在地を使うと近い順に、都市名を入力するとその街と近隣の都市に分けて表示します。位置情報はブラウザ内で距離の計算にだけ使います。
             </p>
             <p className="text-sm text-slate-600 mb-8">
                 都市名が分かっている場合は

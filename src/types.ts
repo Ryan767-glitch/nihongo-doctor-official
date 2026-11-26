@@ -12,6 +12,7 @@ export interface Clinic {
     website: string;
     googleMapsUrl: string;
     specialties: string[];
+    serviceHours?: ClinicServiceHours;
     openingHours?: OpeningHours; // Optional structured hours
     hoursDescription?: string;   // Raw string from Excel
     embassyInfo?: {
@@ -36,6 +37,13 @@ export interface Clinic {
     lastReviewedAt?: string;
     sourceName?: string;
     sourceUrl?: string;
+}
+
+export interface ClinicServiceHours {
+    outpatient?: string;
+    emergency?: string;
+    japaneseDesk?: string;
+    additional?: string;
 }
 
 export interface OpeningHours {

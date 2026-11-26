@@ -1,4 +1,5 @@
 import { emergencies } from '@/app/emergency/data';
+import { getOutpatientSchedule } from '@/lib/open-status';
 import { COUNTRY_JA_MAP } from '@/lib/constants';
 import {
     getCityDisplayName,
@@ -158,6 +159,15 @@ export function faqJsonLd(faqs: DirectoryFaq[]) {
 
 export function medicalClinicJsonLd(clinic: Clinic, name: string, path: string) {
     const isHospital = (clinic.specialties || []).some((item) => item.includes('総合病院') || item.includes('救急'));
+    const schedule = getOutpatientSchedule(clinic);
+    const openingHours = schedule && Object.entries(schedule).flatMap(([day, times]) => {
+        const entries: string[] = [];
+        const weekday = day[0].toUpperCase() + day[1];
+        for (let index = 0; index + 1 < times.length; index += 2) {
+            entries.push(`${weekday} ${times[index]}-${times[index + 1]}`);
+        }
+        return entries;
+    });
     return {
         '@context': 'https://schema.org',
         '@type': isHospital ? 'Hospital' : 'MedicalClinic',
@@ -177,7 +187,7 @@ export function medicalClinicJsonLd(clinic: Clinic, name: string, path: string) 
                 : undefined,
         medicalSpecialty: clinic.specialties?.length ? clinic.specialties : undefined,
         availableLanguage: ['Japanese', 'ja'],
-        openingHours: clinic.hoursDescription || undefined,
+        openingHours: openingHours?.length ? openingHours : undefined,
         sameAs: clinic.website || undefined,
     };
 }

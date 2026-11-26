@@ -1,42 +1,70 @@
 "use client";
 
 import * as React from "react";
-import { Command } from "cmdk";
+import { Command, defaultFilter } from "cmdk";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import { Search, MapPin, Building2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Clinic } from "@/types";
-import clinicsData from "@/data/clinics.json";
+import { publishedClinics } from "@/lib/catalog";
+import { CITY_MAP, COUNTRY_JA_MAP, COUNTRY_MAP } from "@/lib/constants";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { filterJapaneseCompatibleClinics } from "@/lib/clinic-support";
-import { enrichClinicsWithHoursSync } from "@/lib/clinic-hours";
-import { getCityDisplayName, getClinicHref } from "@/lib/slugs";
+import { getServiceHours } from "@/lib/open-status";
+import { getCityDisplayName, getCityHref, getCitySlug, getClinicHref } from "@/lib/slugs";
+import { stringToColor } from "@/lib/utils";
 import { OpenStatusDot } from "@/components/features/OpenStatusDot";
 
 interface GlobalSearchProps {
     variant?: 'default' | 'hero' | 'icon' | 'modal';
 }
 
+function getSearchCities() {
+    const cities = new Map<string, { name: string; country: string; keywords: string[]; count: number }>();
+    for (const { continent, country, city } of publishedClinics) {
+        const href = getCityHref(continent, country, city);
+        const existing = cities.get(href);
+        if (existing) {
+            existing.count += 1;
+            continue;
+        }
+        const displayName = getCityDisplayName(city);
+        const keywords = [city, displayName, CITY_MAP[city], CITY_MAP[displayName], getCitySlug(city).replaceAll('-', ' ')];
+        cities.set(href, {
+            name: city.endsWith('（通訳）') ? city : displayName,
+            country: COUNTRY_JA_MAP[country] || country,
+            keywords: keywords.filter(Boolean).map(name => name.normalize('NFKC').toLowerCase()),
+            count: 1,
+        });
+    }
+    return Array.from(cities, ([href, city]) => ({ href, ...city }));
+}
+
+const searchCities = getSearchCities();
+const searchClinics = publishedClinics.map(clinic => ({ clinic, hours: getServiceHours(clinic) }));
+
+function rankSearchItem(value: string, search: string, keywords: string[] = []) {
+    const query = search.normalize('NFKC').trim().toLowerCase();
+    if (value.startsWith('city:')) {
+        if (!query) return 0;
+        if (keywords.includes(query)) return 1;
+        return keywords.some(name => name.startsWith(query)) ? 0.95 : 0;
+    }
+    if (query === '24時間救急') return keywords.includes('24時間救急') ? 1 : 0;
+    return defaultFilter(value, query, keywords) * 0.9;
+}
+
 export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
     const [open, setOpen] = React.useState(false);
     const [searchQuery, setSearchQuery] = React.useState("");
-    const [mounted, setMounted] = React.useState(false);
     const router = useRouter();
     const { t } = useLanguage();
 
-    // Load data - in a real app ensuring this is memoized or loaded efficiently
-    const clinics = React.useMemo(
-        () => enrichClinicsWithHoursSync(filterJapaneseCompatibleClinics(clinicsData as Clinic[])),
-        []
-    );
-
     React.useEffect(() => {
-        setMounted(true);
+        if (variant !== 'modal') return;
         const handleOpen = (event: Event) => {
             const detail = (event as CustomEvent<{ query?: string }>).detail;
             setOpen(true);
-            if (detail?.query) setSearchQuery(detail.query);
+            setSearchQuery(detail?.query ?? '');
         };
         window.addEventListener('open-global-search', handleOpen);
 
@@ -51,7 +79,7 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
             window.removeEventListener('open-global-search', handleOpen);
             document.removeEventListener("keydown", down);
         };
-    }, []);
+    }, [variant]);
 
     const triggerOpen = (query?: string) => {
         window.dispatchEvent(new CustomEvent('open-global-search', { detail: { query } }));
@@ -68,14 +96,13 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
     }, []);
 
     if (variant === 'modal') {
-        if (!mounted) return null;
         return (
             <Command.Dialog
                 open={open}
                 onOpenChange={handleOpenChange}
                 label={t('サイト内検索', 'Site search')}
                 className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-3 sm:px-4"
-                shouldFilter={true}
+                filter={rankSearchItem}
             >
                 <VisuallyHidden.Root>
                     <Dialog.Title>{t('病院・クリニックを検索', 'Search medical facilities')}</Dialog.Title>
@@ -90,7 +117,7 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
                         <Command.Input
                             value={searchQuery}
                             onValueChange={setSearchQuery}
-                            placeholder={t('国、都市、病院名で検索...', 'Search by country, city, or clinic name...')}
+                            placeholder={t('都市名・病院名・診療科で探す', 'Search by city, clinic, or specialty')}
                             className="flex h-14 w-full rounded-md bg-transparent py-3 text-base md:text-lg outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         />
                         <button
@@ -109,26 +136,48 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
                         </Command.Empty>
 
                         <Command.Group className="space-y-1">
-                            {clinics.map((clinic) => (
+                            {searchCities.map(city => (
+                                <Command.Item
+                                    key={city.href}
+                                    value={`city:${city.href}`}
+                                    keywords={city.keywords}
+                                    onSelect={() => runCommand(() => router.push(city.href))}
+                                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm outline-none data-[selected=true]:bg-accent hover:bg-slate-100"
+                                >
+                                    <MapPin className="h-5 w-5 shrink-0 text-muted-foreground" />
+                                    <span className="font-semibold">{t(`${city.name}の病院一覧（${city.count}件）`, `Clinics in ${city.name} (${city.count})`)}</span>
+                                    <span className="text-xs text-muted-foreground">{city.country}</span>
+                                </Command.Item>
+                            ))}
+                        </Command.Group>
+
+                        <Command.Group className="space-y-1">
+                            {searchClinics.map(({ clinic, hours }) => (
                                 <Command.Item
                                     key={clinic.id}
-                                    value={`${clinic.nameJa} ${clinic.nameEn} ${clinic.city} ${getCityDisplayName(clinic.city)} ${clinic.country} ${clinic.address || ''} ${clinic.specialties?.join(' ') ?? ''} ${clinic.hoursDescription || ''} ${clinic.emergencyAvailable ? '24時間 救急' : ''} ${clinic.id}`}
-                                    onSelect={() => {
-                                        runCommand(() => router.push(getClinicHref(clinic)));
-                                        setOpen(false);
-                                    }}
+                                    value={`${clinic.nameJa} ${clinic.nameEn} ${clinic.city} ${getCityDisplayName(clinic.city)} ${clinic.country} ${clinic.address || ''} ${clinic.specialties?.join(' ') ?? ''} ${clinic.hoursDescription || ''} ${clinic.id}`}
+                                    keywords={[CITY_MAP[clinic.city], COUNTRY_JA_MAP[clinic.country], COUNTRY_MAP[clinic.country], hours.emergency === '24時間' ? '24時間救急' : ''].filter(Boolean)}
+                                    onSelect={() => runCommand(() => router.push(getClinicHref(clinic)))}
                                     className="relative flex cursor-default select-none items-start rounded-lg px-3 py-3 text-sm outline-none data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground hover:bg-slate-100 aria-selected:bg-slate-100 transition-colors cursor-pointer overflow-hidden mt-1"
                                 >
                                     <Building2 className="mr-3 h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                                     <div className="flex-1 flex flex-col gap-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <OpenStatusDot clinic={clinic} showLabel={false} />
                                             <span className="font-semibold text-foreground text-base truncate">{clinic.nameJa}</span>
                                             <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium whitespace-nowrap shrink-0 ${stringToColor(clinic.country)}`}>
                                                 {clinic.country}
                                             </span>
                                         </div>
                                         <span className="text-xs text-muted-foreground truncate w-full">{clinic.nameEn}</span>
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                            <OpenStatusDot clinic={clinic} />
+                                            <span className="text-xs text-slate-600">
+                                                {hours.emergency === '24時間' ? t('救急は24時間', '24-hour emergency care') : t(`救急 ${hours.emergency || '対応要確認'}`, `Emergency: ${hours.emergency || 'Check availability'}`)}
+                                            </span>
+                                            <span className="text-xs text-slate-600">
+                                                {t(`日本語窓口 ${hours.japaneseDesk || '受付時間は要確認'}`, `Japanese desk: ${hours.japaneseDesk || 'Check hours'}`)}
+                                            </span>
+                                        </div>
                                         <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5 flex-wrap">
                                             <span className="flex items-center gap-1 shrink-0">
                                                 <MapPin className="w-3 h-3" /> {getCityDisplayName(clinic.city)}
@@ -166,8 +215,7 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
                     >
                         <Search className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
                         <span className="flex-1 text-left text-muted-foreground ml-2 sm:ml-3 text-sm sm:text-base truncate">
-                            <span className="sm:hidden">{t('病院名・診療科で検索', 'Search clinics')}</span>
-                            <span className="hidden sm:inline">{t('症状、診療科、病院名で検索...', 'Search by symptom, specialty, or clinic name...')}</span>
+                            {t('都市名・病院名・診療科で探す', 'Search by city, clinic, or specialty')}
                         </span>
                         <div className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-8 py-2 md:py-2.5 rounded-full font-medium transition-colors ml-2 shrink-0 h-9 sm:h-12 flex items-center justify-center">
                             {t('検索', 'Search')}
@@ -183,8 +231,8 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
                         <button onClick={() => triggerOpen('歯科')} className="px-3 py-1.5 bg-white/60 hover:bg-white backdrop-blur-sm border border-slate-200/50 rounded-full text-slate-600 transition-colors shadow-sm">
                             #歯科
                         </button>
-                        <button onClick={() => triggerOpen('24時間')} className="px-3 py-1.5 bg-white/60 hover:bg-white backdrop-blur-sm border border-slate-200/50 rounded-full text-slate-600 transition-colors shadow-sm">
-                            #24時間
+                        <button onClick={() => triggerOpen('24時間救急')} className="px-3 py-1.5 bg-white/60 hover:bg-white backdrop-blur-sm border border-slate-200/50 rounded-full text-slate-600 transition-colors shadow-sm">
+                            #24時間救急
                         </button>
                     </div>
                 </div>
@@ -202,7 +250,7 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
                     className="flex items-center gap-2 px-4 py-2 text-sm text-muted-foreground bg-muted/50 border border-border rounded-full hover:bg-muted hover:text-foreground transition-colors w-full md:w-64 lg:w-80 group"
                 >
                     <Search className="w-4 h-4" />
-                    <span className="flex-1 text-left">{t('クリニックを検索...', 'Search clinics...')}</span>
+                    <span className="flex-1 text-left">{t('都市名・病院名・診療科で探す', 'Search by city, clinic, or specialty')}</span>
                     <kbd className="hidden md:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100 group-hover:text-foreground">
                         <span className="text-xs">⌘</span>K
                     </kbd>
@@ -211,6 +259,3 @@ export function GlobalSearch({ variant = 'default' }: GlobalSearchProps) {
         </>
     );
 }
-
-// Helper needed because we modified utils but need to import it
-import { stringToColor } from "@/lib/utils";

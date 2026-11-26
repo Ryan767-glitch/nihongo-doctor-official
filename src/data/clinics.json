@@ -1717,6 +1717,9 @@
       "救急"
     ],
     "hoursDescription": "24時間",
+    "serviceHours": {
+      "japaneseDesk": "日本語通訳は24時間対応"
+    },
     "japaneseSupportDetails": "日本語スタッフ・24時間日本語通訳",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -1983,6 +1986,9 @@
       "救急"
     ],
     "hoursDescription": "24時間",
+    "serviceHours": {
+      "japaneseDesk": "月～土 8:30～17:30"
+    },
     "japaneseSupportDetails": "ジャパニーズヘルプデスク（月〜土 8:30-17:30, 023-990-681）",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -2137,6 +2143,9 @@
       "救急"
     ],
     "hoursDescription": "24時間",
+    "serviceHours": {
+      "japaneseDesk": "月～土 8:00～17:00"
+    },
     "japaneseSupportDetails": "ジャパニーズヘルプデスク（月〜土 8:00-17:00, 063-766-750）",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -2334,6 +2343,10 @@
       "外科定評"
     ],
     "hoursDescription": "救急24時間対応\n外来は通常時間帯",
+    "serviceHours": {
+      "outpatient": "通常の外来時間は要確認",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "英語対応医師",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -2385,6 +2398,10 @@
       "歯科等）"
     ],
     "hoursDescription": "毎日08:00-22:00、緊急時24時間",
+    "serviceHours": {
+      "outpatient": "毎日 8:00～22:00",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "英語対応医師（Dr. Amira H. Amouda）",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -2457,6 +2474,10 @@
       "Family Clinic（家庭医学）"
     ],
     "hoursDescription": "救急24時間、外来：月-金",
+    "serviceHours": {
+      "outpatient": "月～金（時間は要確認）",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "英語対応医師（多国籍専門医）",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -4087,6 +4108,9 @@
       "総合病院（全科）"
     ],
     "hoursDescription": "24時間（要確認）",
+    "serviceHours": {
+      "outpatient": "時間要確認"
+    },
     "japaneseSupportDetails": "日本人通訳付き診察（要予約）",
     "emergencyAvailable": true,
     "cashlessAvailable": true,
@@ -4175,6 +4199,9 @@
       "総合病院（全科）"
     ],
     "hoursDescription": "月〜金 9:00〜18:00（日本語対応）",
+    "serviceHours": {
+      "japaneseDesk": "日本語対応は月～金 9:00～18:00"
+    },
     "japaneseSupportDetails": "日本セクション設置\n日本語専用電話・通訳あり",
     "emergencyAvailable": false,
     "cashlessAvailable": true,
@@ -4474,6 +4501,9 @@
       "一般内科"
     ],
     "hoursDescription": "受付8:00〜（日本語）",
+    "serviceHours": {
+      "japaneseDesk": "8:00から（終了時刻は要確認）"
+    },
     "japaneseSupportDetails": "日本語直接診察・健診・予防接種",
     "emergencyAvailable": false,
     "cashlessAvailable": false,
@@ -4863,6 +4893,9 @@
       "救急"
     ],
     "hoursDescription": "24時間",
+    "serviceHours": {
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "救急は24時間対応（英語可）",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -5340,6 +5373,10 @@
       "医師380人）"
     ],
     "hoursDescription": "救急24時間\n外来：月-金",
+    "serviceHours": {
+      "outpatient": "月～金（時間は要確認）",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "英語・ドイツ語対応医師（一部）",
     "emergencyAvailable": true,
     "cashlessAvailable": false,
@@ -5414,6 +5451,10 @@
       "各種先進機器"
     ],
     "hoursDescription": "救急24時間（ヘリポートあり）",
+    "serviceHours": {
+      "emergency": "24時間",
+      "additional": "ヘリポートあり"
+    },
     "japaneseSupportDetails": "英語対応医師（一部）",
     "emergencyAvailable": true,
     "cashlessAvailable": true,
@@ -5578,6 +5619,10 @@
       "歯科（総合GP）"
     ],
     "hoursDescription": "月火木金土（日本人スタッフ対応日）/ 9:00-16:00 土",
+    "serviceHours": {
+      "japaneseDesk": "日本人スタッフの対応日は月・火・木・金・土",
+      "additional": "土曜 9:00～16:00（対象の診療科・窓口は要確認）"
+    },
     "japaneseSupportDetails": "日本人スタッフ翻訳・通訳対応。電話予約・LINE対応。初診受付可",
     "emergencyAvailable": false,
     "cashlessAvailable": false,
@@ -6535,6 +6580,10 @@
       "国際診療"
     ],
     "hoursDescription": "国際医療センターあり。要予約",
+    "serviceHours": {
+      "outpatient": "要予約",
+      "additional": "国際医療センターあり"
+    },
     "japaneseSupportDetails": "国際医療センターに日本語ページあり。日本語対応の特別外来あり。",
     "emergencyAvailable": true,
     "cashlessAvailable": true,
@@ -6863,6 +6912,10 @@
       "救急"
     ],
     "hoursDescription": "国際診療は平日中心。救急は24時間",
+    "serviceHours": {
+      "outpatient": "国際診療は平日中心（時間は要確認）",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "国際診療センターで日本語を含む通訳・外国人患者支援あり。",
     "emergencyAvailable": true,
     "cashlessAvailable": true,
@@ -7310,7 +7363,11 @@
       "外科"
     ],
     "hoursDescription": "月～土 9:00～18:00。救急外来は24時間。",
-    "japaneseSupportDetails": "日本語で診察できる医師が在籍しています。予約電話で「3」を選ぶと日本語窓口につながります。400番号は中国国内向けです。",
+    "serviceHours": {
+      "outpatient": "月～土 9:00～18:00",
+      "emergency": "24時間"
+    },
+    "japaneseSupportDetails": "中国国内向けの予約番号です。日本語は音声案内で「3」を選んでください。日本語で診察できる医師が在籍しています。",
     "emergencyAvailable": true,
     "lastReviewedAt": "2026-11-26",
     "sourceName": "在上海日本国総領事館「上海市の医療機関」",
@@ -7336,6 +7393,10 @@
       "整形外科"
     ],
     "hoursDescription": "毎日 8:30～17:30。救急外来は24時間。",
+    "serviceHours": {
+      "outpatient": "毎日 8:30～17:30",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "長寧院の日本語窓口です。ほかの院の対応は異なります。",
     "emergencyAvailable": true,
     "lastReviewedAt": "2026-11-26",
@@ -7362,6 +7423,10 @@
       "リハビリ科"
     ],
     "hoursDescription": "毎日 8:00～17:00。脳神経外科の救急外来は24時間。",
+    "serviceHours": {
+      "outpatient": "毎日 8:00～17:00",
+      "emergency": "脳神経外科のみ24時間"
+    },
     "japaneseSupportDetails": "日本語で診察できる医師が在籍しています。国際部の予約時に担当医を確認してください。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
@@ -7388,6 +7453,10 @@
       "小児科"
     ],
     "hoursDescription": "9:00～17:00。祝日は休診。産婦人科救急は24時間。",
+    "serviceHours": {
+      "outpatient": "9:00～17:00（祝日は休診）",
+      "emergency": "産婦人科のみ24時間"
+    },
     "japaneseSupportDetails": "電話は宋園院の日本語窓口です。産婦人科救急と小児科の一般外来は受付が異なります。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
@@ -7440,6 +7509,10 @@
       "小児科"
     ],
     "hoursDescription": "毎日 8:30～17:00。救急外来は24時間。",
+    "serviceHours": {
+      "outpatient": "毎日 8:30～17:00",
+      "emergency": "24時間"
+    },
     "japaneseSupportDetails": "日本語を話すスタッフがいます。掲載の電話は病院の問い合わせ窓口です。日本語での付き添いを希望する場合は来院前にご確認ください。",
     "emergencyAvailable": true,
     "lastReviewedAt": "2026-11-26",
@@ -7490,6 +7563,9 @@
       "総合診療科"
     ],
     "hoursDescription": "古北院は月～金 8:30～19:00、土日 9:00～17:00。",
+    "serviceHours": {
+      "outpatient": "月～金 8:30～19:00、土日 9:00～17:00"
+    },
     "japaneseSupportDetails": "電話はグループの日本語窓口です。古北院で日本語を話す医師を希望する場合は、予約時に担当院と診察日を確認してください。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
@@ -7516,6 +7592,11 @@
       "小児科"
     ],
     "hoursDescription": "一般外来は毎日9:00～17:00（24階）。17:00～翌9:00の救急受付は23階。",
+    "serviceHours": {
+      "outpatient": "毎日 9:00～17:00",
+      "emergency": "17:00～翌9:00（23階）",
+      "additional": "一般外来の受付は24階。"
+    },
     "japaneseSupportDetails": "日本語で診察できる医師が在籍しています。代表電話の受付は中国語・英語です。",
     "emergencyAvailable": true,
     "lastReviewedAt": "2026-11-26",
@@ -7542,6 +7623,11 @@
       "循環器科"
     ],
     "hoursDescription": "一般外来は毎日9:00～18:00、小児科は9:00～21:00。救急外来は24時間。",
+    "serviceHours": {
+      "outpatient": "毎日 9:00～18:00",
+      "emergency": "24時間",
+      "additional": "小児科は9:00～21:00。"
+    },
     "japaneseSupportDetails": "日本語を話すスタッフが付き添います。電話はグループの日本語専用窓口です。",
     "emergencyAvailable": true,
     "lastReviewedAt": "2026-11-26",
@@ -7569,6 +7655,9 @@
       "小児科"
     ],
     "hoursDescription": "医科の電話受付は月～金 9:00～18:00、土曜 9:00～15:00。日曜・祝日は休診。",
+    "serviceHours": {
+      "additional": "医科の電話受付は月～金 9:00～18:00、土曜 9:00～15:00。日曜・祝日は休診。"
+    },
     "japaneseSupportDetails": "日本語で診察できる医師がいます。電話は総合案内です。歯科は同じ広場の西塔にあります。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
@@ -7970,6 +8059,9 @@
       "総合病院"
     ],
     "hoursDescription": "掲載の日本語窓口は8:00～17:00。",
+    "serviceHours": {
+      "japaneseDesk": "8:00～17:00"
+    },
     "japaneseSupportDetails": "電話は院内にある別組織のジャパニーズヘルプデスクです。日本語で予約や医療通訳を依頼できます。利用料は事前にご確認ください。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
@@ -7995,6 +8087,10 @@
       "総合病院"
     ],
     "hoursDescription": "掲載の日本語窓口は8:00～17:00。",
+    "serviceHours": {
+      "emergency": "救急外来あり（時間は要確認）",
+      "japaneseDesk": "8:00～17:00"
+    },
     "japaneseSupportDetails": "電話はマンダウエ院内のジャパニーズヘルプデスクです。院外の事業者が日本語で予約や通訳をサポートします。利用料は事前にご確認ください。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
@@ -8045,12 +8141,16 @@
       "消化器外科"
     ],
     "hoursDescription": "担当医の外来は事前にご確認ください。",
+    "serviceHours": {
+      "outpatient": "担当医の外来は事前にご確認ください。",
+      "emergency": "病院の救急外来は24時間"
+    },
     "japaneseSupportDetails": "西澤医師が日本語で対応しています。代表電話から内線110を指定し、担当医の外来日を確認してください。",
     "emergencyAvailable": false,
     "lastReviewedAt": "2026-11-26",
     "sourceName": "外務省「世界の医療事情」ボリビア",
     "sourceUrl": "https://www.mofa.go.jp/mofaj/toko/medi/cs_ame/bolivia.html",
     "timeZone": "America/La_Paz",
-    "notes": "病院の救急外来は24時間。日本語での外来診察は担当医にご確認ください。"
+    "notes": "日本語での外来診察は担当医にご確認ください。"
   }
 ]

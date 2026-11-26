@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Ambulance, Clock, ExternalLink, MapPin, Phone, Shield } from 'lucide-react';
+import { ExternalLink, MapPin, Phone, Shield } from 'lucide-react';
 import { ClinicCard } from '@/components/features/ClinicCard';
-import { OpenStatusDot } from '@/components/features/OpenStatusDot';
+import { ClinicServiceHours } from '@/components/features/OpenStatusDot';
 import {
     findClinicBySlugs,
     getClinicParams,
@@ -92,17 +92,11 @@ export default async function ClinicPage({ params }: PageProps) {
 
             <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
                 <div className="flex flex-wrap items-center gap-2 mb-4">
-                    <OpenStatusDot clinic={record} size="md" />
                     {record.supportLevel === 'medical' && (
-                        <span className="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full font-bold">日本語診察</span>
+                        <span className="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full font-bold">日本語で診察</span>
                     )}
                     {record.supportLevel === 'support' && (
-                        <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-bold">日本語サポート</span>
-                    )}
-                    {record.emergencyAvailable && (
-                        <span className="inline-flex items-center gap-1 bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full font-bold">
-                            <Ambulance className="w-3 h-3" /> 24時間救急
-                        </span>
+                        <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-bold">通訳・受付サポート</span>
                     )}
                 </div>
 
@@ -110,20 +104,35 @@ export default async function ClinicPage({ params }: PageProps) {
                 {record.nameEn && record.nameEn !== name && (
                     <p className="text-muted-foreground mb-2">{record.nameEn}</p>
                 )}
-                <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                    {countryJa}・{cityLabel}にある日本語対応の医療機関です。
-                    {record.japaneseSupportDetails ? `${record.japaneseSupportDetails.replace(/。$/, '')}。` : ''}
-                    受診前に予約の要否と保険の使い方を確認してください。
-                </p>
+                {(record.phone || record.googleMapsUrl) && (
+                    <div className="flex flex-wrap gap-2 mt-4 mb-2">
+                        {record.phone && (
+                            <a href={`tel:${record.phoneClean || record.phone}`} aria-describedby="clinic-phone" className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 bg-primary text-white px-3 sm:px-5 py-3 rounded-xl font-semibold min-h-[48px] whitespace-nowrap">
+                                <Phone aria-hidden="true" className="w-4 h-4" /> 電話する
+                            </a>
+                        )}
+                        {record.googleMapsUrl && (
+                            <a href={record.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 border px-3 sm:px-5 py-3 rounded-xl font-semibold min-h-[48px] whitespace-nowrap">
+                                <MapPin aria-hidden="true" className="w-4 h-4" /> 地図を開く
+                            </a>
+                        )}
+                    </div>
+                )}
+                {record.phone && <p id="clinic-phone" className="text-sm font-medium text-slate-700 whitespace-pre-line">{record.phone}</p>}
+                {record.japaneseSupportDetails && (
+                    <p className="mt-1 text-sm text-slate-600 leading-relaxed whitespace-pre-line">{record.japaneseSupportDetails}</p>
+                )}
 
-                <div className="grid gap-4 text-sm">
-                    {record.japaneseSupportDetails && (
-                        <div className="bg-slate-50 rounded-xl p-4">
-                            <p className="font-semibold text-slate-700 mb-1">日本語対応</p>
-                            <p className="text-slate-600 leading-relaxed">{record.japaneseSupportDetails}</p>
-                        </div>
-                    )}
-
+                <div className="grid gap-4 mt-5 text-sm">
+                    <div>
+                        <ClinicServiceHours clinic={record} />
+                        {(record.hoursVerifiedAt || record.lastReviewedAt) && (
+                            <p className="text-xs text-muted-foreground mt-2">
+                                掲載情報の確認日　{record.hoursVerifiedAt || record.lastReviewedAt}
+                                {record.hoursSourceType === 'official_website' ? '（公式サイト）' : ''}
+                            </p>
+                        )}
+                    </div>
                     <div className="flex items-start gap-3">
                         <MapPin className="w-4 h-4 mt-0.5 text-primary" />
                         <div>
@@ -131,30 +140,6 @@ export default async function ClinicPage({ params }: PageProps) {
                             <p className="text-muted-foreground">{countryJa} / {cityLabel}</p>
                         </div>
                     </div>
-
-                    {record.phone && (
-                        <div className="flex items-center gap-3">
-                            <Phone className="w-4 h-4 text-primary" />
-                            <a href={`tel:${record.phoneClean || record.phone}`} className="hover:text-primary hover:underline">
-                                {record.phone}
-                            </a>
-                        </div>
-                    )}
-
-                    {(record.hoursDescription || record.openingHours) && (
-                        <div className="flex items-start gap-3">
-                            <Clock className="w-4 h-4 mt-0.5 text-primary" />
-                            <div>
-                                <p>{record.hoursDescription || '公式サイトで診療時間をご確認ください'}</p>
-                                {(record.hoursVerifiedAt || record.lastReviewedAt) && (
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        最終確認: {record.hoursVerifiedAt || record.lastReviewedAt}
-                                        {record.hoursSourceType === 'official_website' ? '（公式サイト）' : ''}
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    )}
 
                     {record.specialties?.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -176,23 +161,11 @@ export default async function ClinicPage({ params }: PageProps) {
                     )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-8">
-                    {record.phone && (
-                        <a href={`tel:${record.phoneClean || record.phone}`} className="inline-flex justify-center items-center gap-2 bg-primary text-white px-5 py-3 rounded-xl font-semibold min-h-[48px]">
-                            <Phone className="w-4 h-4" /> 電話する
-                        </a>
-                    )}
-                    {record.website && (
-                        <a href={record.website} target="_blank" rel="noopener noreferrer" className="inline-flex justify-center items-center gap-2 bg-blue-50 text-blue-700 px-5 py-3 rounded-xl font-semibold min-h-[48px]">
-                            <ExternalLink className="w-4 h-4" /> 公式サイト
-                        </a>
-                    )}
-                    {record.googleMapsUrl && (
-                        <a href={record.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex justify-center items-center gap-2 border px-5 py-3 rounded-xl font-semibold min-h-[48px]">
-                            <MapPin className="w-4 h-4" /> 地図
-                        </a>
-                    )}
-                </div>
+                {record.website && (
+                    <a href={record.website} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex justify-center items-center gap-2 bg-blue-50 text-blue-700 px-5 py-3 rounded-xl font-semibold min-h-[48px]">
+                        <ExternalLink className="w-4 h-4" /> 公式サイト
+                    </a>
+                )}
             </div>
 
             {embassies.length > 0 && (

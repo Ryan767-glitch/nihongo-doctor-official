@@ -102,14 +102,18 @@ const CITY_COORDINATES: Record<string, Coordinates> = {
     ラゴス: { lat: 6.5244, lng: 3.3792 },
 };
 
+export function getCityCoordinates(city: string): Coordinates | null {
+    if (city.includes('フェーン')) {
+        return { lat: 52.308, lng: 4.849 };
+    }
+    return CITY_COORDINATES[city] ?? null;
+}
+
 export function getClinicCoordinates(clinic: Clinic): Coordinates | null {
     if (typeof clinic.lat === 'number' && typeof clinic.lng === 'number') {
         return { lat: clinic.lat, lng: clinic.lng };
     }
-    if (clinic.city.includes('フェーン')) {
-        return { lat: 52.308, lng: 4.849 };
-    }
-    return CITY_COORDINATES[clinic.city] ?? null;
+    return getCityCoordinates(clinic.city);
 }
 
 export function haversineKm(from: Coordinates, to: Coordinates) {
@@ -123,7 +127,7 @@ export function haversineKm(from: Coordinates, to: Coordinates) {
     return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export function sortClinicsByDistance(clinics: Clinic[], origin: Coordinates) {
+export function sortClinicsByDistance(clinics: Clinic[], origin: Coordinates, includeUnlocated = false) {
     return clinics
         .map((clinic) => {
             const coords = getClinicCoordinates(clinic);
@@ -132,6 +136,6 @@ export function sortClinicsByDistance(clinics: Clinic[], origin: Coordinates) {
                 distanceKm: coords ? haversineKm(origin, coords) : Number.POSITIVE_INFINITY,
             };
         })
-        .filter((item) => Number.isFinite(item.distanceKm))
+        .filter((item) => includeUnlocated || Number.isFinite(item.distanceKm))
         .sort((a, b) => a.distanceKm - b.distanceKm);
 }

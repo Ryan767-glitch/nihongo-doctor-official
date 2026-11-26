@@ -1,3 +1,4 @@
+import type { OpeningHours } from "@/types"
 
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
@@ -83,76 +84,38 @@ export function getCountryFlag(countryName: string): string {
     // return the flag or a generic globe if not found
     return flags[countryName] || "🌎";
 }
-// ... imports
+const HOURS_DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
 
-function getNowInTimeZone(timeZone?: string) {
-    const now = new Date();
-    if (!timeZone) {
-        return {
-            day: now.toLocaleDateString('en-US', { weekday: 'short' }).toLowerCase(),
-            hour: now.getHours(),
-            minute: now.getMinutes(),
-        };
+export function checkIsOpen(hours: OpeningHours, timeZone: string, now: Date): boolean {
+    let formatter = timeFormatters.get(timeZone);
+    if (!formatter) {
+        formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        });
+        timeFormatters.set(timeZone, formatter);
     }
-
-    const formatter = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        weekday: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-    });
-
     const parts = formatter.formatToParts(now);
-    const weekday = parts.find((part) => part.type === 'weekday')?.value.toLowerCase() ?? 'mon';
-    const rawHour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0');
-    const hour = rawHour % 24;
-    const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? '0');
-
-    return { day: weekday, hour, minute };
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function checkIsOpen(hours: any, timeZone?: string): boolean {
-    if (!hours) return false;
-    const now = getNowInTimeZone(timeZone);
-    const day = now.day;
-    const todaysHours = hours[day];
-    if (!Array.isArray(todaysHours) || todaysHours.length < 2) return false;
-
-    const currentMinutes = now.hour * 60 + now.minute;
-
-    for (let index = 0; index < todaysHours.length - 1; index += 2) {
-        const start = todaysHours[index];
-        const end = todaysHours[index + 1];
-
-        if (!start || !end) {
-            continue;
-        }
-
-        const [h1, m1] = start.split(':').map(Number);
-        const [h2, m2] = end.split(':').map(Number);
-
-        if ([h1, m1, h2, m2].some((value) => Number.isNaN(value))) {
-            continue;
-        }
-
-        const startMinutes = h1 * 60 + m1;
-        const endMinutes = h2 * 60 + m2;
-
-        if (endMinutes < startMinutes) {
-            if (currentMinutes >= startMinutes || currentMinutes < endMinutes) {
+    const getPart = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value;
+    const weekday = getPart('weekday')?.toLowerCase();
+    const day = HOURS_DAYS.find((key) => key === weekday);
+    if (!day) return false;
+    const time = `${getPart('hour')}:${getPart('minute')}`;
+    const yesterday = HOURS_DAYS[(HOURS_DAYS.indexOf(day) + 6) % 7];
+    const contains = (slots: string[], previousDay: boolean) => {
+        for (let i = 0; i + 1 < slots.length; i += 2) {
+            const start = slots[i].padStart(5, '0');
+            const end = slots[i + 1].padStart(5, '0');
+            const overnight = end < start;
+            if (previousDay) {
+                if (overnight && time < end) return true;
+            } else if (time >= start && (overnight || time < end)) {
                 return true;
             }
-            continue;
         }
-
-        if (currentMinutes >= startMinutes && currentMinutes < endMinutes) {
-            return true;
-        }
-    }
-
-    return false;
+        return false;
+    };
+    return contains(hours[day] ?? [], false) || contains(hours[yesterday] ?? [], true);
 }
 
 export function stringToColor(str: string): string {

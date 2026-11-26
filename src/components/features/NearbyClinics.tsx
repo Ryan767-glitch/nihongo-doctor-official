@@ -2,19 +2,24 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { LocateFixed, MapPin, Search } from 'lucide-react';
+import { ChevronDown, LocateFixed, MapPin, Search } from 'lucide-react';
 import { ClinicCard } from '@/components/features/ClinicCard';
+import { useClinicTime } from '@/components/features/OpenStatusDot';
 import { publishedClinics } from '@/lib/catalog';
+import { COUNTRY_JA_MAP } from '@/lib/constants';
 import { sortClinicsByDistance } from '@/lib/geo';
 import {
     clinicMatchesQuery,
     distanceLabel,
     featuredNearbyCities,
+    groupCityResults,
+    NEARBY_RADIUS_KM,
     nearestDistance,
     queryIsOnlyPlaceName,
     resolveCityOrigin,
     resolveCountryName,
     type NearbyOrigin,
+    type NearbyResult,
 } from '@/lib/nearby-search';
 import { getOpenState } from '@/lib/open-status';
 import { stringToColor } from '@/lib/utils';
@@ -29,7 +34,8 @@ function readStoredOrigin(): NearbyOrigin | null {
         const raw = sessionStorage.getItem(SESSION_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw) as NearbyOrigin;
-        if (typeof parsed?.lat === 'number' && typeof parsed?.lng === 'number') return parsed;
+        if (parsed?.source === 'city' && typeof parsed.label === 'string') return resolveCityOrigin(parsed.label);
+        if (parsed?.source === 'gps' && Number.isFinite(parsed.lat) && Number.isFinite(parsed.lng)) return parsed;
     } catch {
         return null;
     }
@@ -55,6 +61,37 @@ function getCurrentPosition(options: PositionOptions) {
     });
 }
 
+function ResultGrid({ results, origin }: { results: NearbyResult[]; origin: NearbyOrigin | null }) {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {results.map(({ clinic, distanceKm }) => {
+                const precise = typeof clinic.lat === 'number' && typeof clinic.lng === 'number';
+                const showDistance = Number.isFinite(distanceKm) && (origin?.source === 'gps' || precise);
+                return (
+                    <div key={clinic.id} className="flex flex-col">
+                        {showDistance && (
+                            <span className="self-end mb-1 text-xs text-slate-600">
+                                {origin?.source === 'city' && `${origin.displayCity}中心から`}
+                                {precise ? '施設まで' : '都市中心まで'} 約{distanceLabel(distanceKm)}
+                            </span>
+                        )}
+                        <ClinicCard clinic={clinic} colorTheme={stringToColor(clinic.country)} />
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+function GroupHeading({ title, count }: { title: string; count: number }) {
+    return (
+        <h2 className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <MapPin aria-hidden="true" className="w-4 h-4 text-primary" />
+            {title} <span className="text-muted-foreground font-normal">{count}件</span>
+        </h2>
+    );
+}
+
 export function NearbyClinics() {
     const searchParams = useSearchParams();
     const initialQuery = searchParams.get('q') ?? '';
@@ -63,13 +100,15 @@ export function NearbyClinics() {
     const [status, setStatus] = useState<Status>('idle');
     const [openOnly, setOpenOnly] = useState(false);
     const [hydrated, setHydrated] = useState(false);
+    const [expandedCity, setExpandedCity] = useState<string | null>(null);
+    const currentTime = useClinicTime();
 
     const setAndStoreOrigin = useCallback((next: NearbyOrigin | null) => {
         setOrigin(next);
         storeOrigin(next);
     }, []);
 
-    const locate = useCallback(async () => {
+    const locate = useCallback(async (useGpsResults = true) => {
         if (typeof window === 'undefined') return;
         if (!window.isSecureContext) {
             setStatus('insecure');
@@ -97,6 +136,7 @@ export function NearbyClinics() {
                     label: '現在地',
                 };
                 setAndStoreOrigin(next);
+                if (useGpsResults) setQuery('');
                 setStatus('ready');
                 return;
             } catch (error) {
@@ -113,6 +153,7 @@ export function NearbyClinics() {
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
+            setQuery(initialQuery);
             const stored = readStoredOrigin();
             const cityFromQuery = resolveCityOrigin(initialQuery);
             if (cityFromQuery) {
@@ -120,15 +161,16 @@ export function NearbyClinics() {
             } else if (stored) {
                 setOrigin(stored);
                 if (stored.source === 'gps') setStatus('ready');
+                if (stored.source === 'city' && !initialQuery) setQuery(stored.displayCity);
             }
             setHydrated(true);
 
-            if (cityFromQuery || stored?.source === 'gps') return;
+            if (initialQuery || stored) return;
             if (!navigator.geolocation || !navigator.permissions?.query) return;
             navigator.permissions
                 .query({ name: 'geolocation' })
                 .then((permission) => {
-                    if (permission.state === 'granted') void locate();
+                    if (permission.state === 'granted') void locate(false);
                 })
                 .catch(() => undefined);
         }, 0);
@@ -138,39 +180,40 @@ export function NearbyClinics() {
     const applyCity = (label: string) => {
         const cityOrigin = resolveCityOrigin(label);
         setQuery(label);
+        setExpandedCity(null);
         if (cityOrigin) {
             setAndStoreOrigin(cityOrigin);
             setStatus('idle');
         }
     };
 
-    const typedCity = resolveCityOrigin(query);
-    const typedCountry = resolveCountryName(query);
-    const effectiveOrigin = origin ?? typedCity;
+    const typedCity = useMemo(() => resolveCityOrigin(query), [query]);
+    const typedCountry = useMemo(() => resolveCountryName(query), [query]);
+    const effectiveOrigin = typedCity ?? (origin?.source === 'gps' ? origin : null);
 
     const results = useMemo(() => {
         const keyword = query.trim();
-        let list = effectiveOrigin
-            ? sortClinicsByDistance(publishedClinics, effectiveOrigin)
-            : publishedClinics
-                .filter((clinic) => keyword && clinicMatchesQuery(clinic, keyword))
-                .map((clinic) => ({ clinic, distanceKm: Number.NaN }));
-
-        if (typedCountry && !typedCity) {
-            list = list.filter(({ clinic }) => clinic.country === typedCountry);
-        }
+        const country = typedCity?.country ?? typedCountry;
+        let clinics = country ? publishedClinics.filter((clinic) => clinic.country === country) : publishedClinics;
         if (keyword && !queryIsOnlyPlaceName(keyword) && !typedCountry) {
-            list = list.filter(({ clinic }) => clinicMatchesQuery(clinic, keyword));
+            clinics = clinics.filter((clinic) => clinicMatchesQuery(clinic, keyword));
         }
+        if (!effectiveOrigin && !keyword) return [];
+        let list = effectiveOrigin
+            ? sortClinicsByDistance(clinics, effectiveOrigin, effectiveOrigin.source === 'city')
+            : clinics.map((clinic) => ({ clinic, distanceKm: Number.NaN }));
         if (openOnly) {
-            list = list.filter(({ clinic }) => getOpenState(clinic) === 'open');
+            list = list.filter(({ clinic }) => getOpenState(clinic, currentTime) === 'open');
         }
-        return list.slice(0, 24);
-    }, [effectiveOrigin, query, openOnly, typedCity, typedCountry]);
+        return list;
+    }, [effectiveOrigin, query, openOnly, typedCity, typedCountry, currentTime]);
 
-    const nearest = effectiveOrigin ? nearestDistance(effectiveOrigin) : null;
-    const tooFar = Boolean(effectiveOrigin?.source === 'gps' && nearest && nearest.km > 80);
+    const groups = effectiveOrigin?.source === 'city' ? groupCityResults(results, effectiveOrigin) : null;
+    const gpsMode = effectiveOrigin?.source === 'gps';
+    const nearest = gpsMode ? nearestDistance(effectiveOrigin) : null;
+    const tooFar = nearest && nearest.km > NEARBY_RADIUS_KM;
     const cities = featuredNearbyCities();
+    const otherCitiesExpanded = expandedCity !== null && expandedCity === effectiveOrigin?.label;
 
     return (
         <div className="space-y-5">
@@ -189,7 +232,12 @@ export function NearbyClinics() {
                     <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     <input
                         value={query}
-                        onChange={(event) => setQuery(event.target.value)}
+                        onChange={(event) => {
+                            setQuery(event.target.value);
+                            setExpandedCity(null);
+                            if (origin?.source === 'city') setAndStoreOrigin(null);
+                        }}
+                        aria-label="都市名や病院名で探す"
                         placeholder="バンコク、シカゴ、Bangkok など都市名でも探す"
                         enterKeyHint="search"
                         autoCapitalize="none"
@@ -205,7 +253,7 @@ export function NearbyClinics() {
                             type="button"
                             onClick={() => applyCity(place.displayCity)}
                             className={`shrink-0 rounded-full border px-3 py-2 text-sm min-h-[40px] ${
-                                typedCity?.label === place.label || origin?.label === place.label
+                                typedCity?.label === place.label
                                     ? 'bg-sky-50 border-sky-200 text-sky-800'
                                     : 'bg-white text-slate-600'
                             }`}
@@ -217,12 +265,13 @@ export function NearbyClinics() {
 
                 <button
                     type="button"
+                    aria-pressed={openOnly}
                     onClick={() => setOpenOnly((value) => !value)}
                     className={`self-start px-4 py-2.5 rounded-xl border text-sm font-medium min-h-[44px] ${
                         openOnly ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-white'
                     }`}
                 >
-                    今あいている病院だけ
+                    一般外来の診療時間内
                 </button>
             </div>
 
@@ -231,9 +280,9 @@ export function NearbyClinics() {
                     位置情報の許可を求められたら「許可」を押してください。取得まで十数秒かかることがあります。
                 </p>
             )}
-            {status === 'ready' && origin?.source === 'gps' && (
+            {status === 'ready' && gpsMode && (
                 <p className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                    現在地を取得しました。近い順に表示しています。
+                    現在地を取得しました。施設の位置が分からない場合は都市中心までの距離を表示します。
                     {nearest ? ` いちばん近い掲載は${nearest.label}（約${distanceLabel(nearest.km)}）です。` : ''}
                 </p>
             )}
@@ -254,7 +303,7 @@ export function NearbyClinics() {
             )}
             {tooFar && nearest && (
                 <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    いまの位置から80km以内に掲載がありません。いちばん近いのは{nearest.label}（約{distanceLabel(nearest.km)}）です。旅行先の都市名を選ぶと、その街の病院が出ます。
+                    いまの位置から{NEARBY_RADIUS_KM}km以内に掲載がありません。いちばん近いのは{nearest.label}（約{distanceLabel(nearest.km)}）です。旅行先の都市名を選ぶと、その街の病院が出ます。
                 </p>
             )}
 
@@ -264,36 +313,62 @@ export function NearbyClinics() {
                 </p>
             )}
 
-            {effectiveOrigin && (
-                <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                    <MapPin className="w-4 h-4 text-primary" />
-                    {effectiveOrigin.source === 'gps' ? '現在地から近い順' : `${effectiveOrigin.label}から近い順`}
-                    <span className="text-muted-foreground font-normal">{results.length}件</span>
-                </div>
+            {groups && effectiveOrigin?.source === 'city' ? (
+                <>
+                    <section className="space-y-3">
+                        <GroupHeading
+                            title={effectiveOrigin.displayCity === 'セブ' ? 'セブ市内' : `${effectiveOrigin.displayCity}の掲載施設`}
+                            count={groups.local.length}
+                        />
+                        {groups.local.length > 0
+                            ? <ResultGrid results={groups.local} origin={effectiveOrigin} />
+                            : <p className="text-sm text-muted-foreground">この条件に合う施設はありません。</p>}
+                    </section>
+                    {groups.nearby.map((group) => (
+                        <section key={group.city} className="space-y-3">
+                            <GroupHeading title={`近隣の${group.city}`} count={group.results.length} />
+                            <p className="text-xs text-slate-600">都市中心間の直線距離 約{distanceLabel(group.km)}</p>
+                            <ResultGrid results={group.results} origin={effectiveOrigin} />
+                        </section>
+                    ))}
+                    {groups.distant.length > 0 && (
+                        <div className="space-y-4">
+                            <button
+                                type="button"
+                                aria-expanded={otherCitiesExpanded}
+                                aria-controls="other-city-results"
+                                onClick={() => setExpandedCity(otherCitiesExpanded ? null : effectiveOrigin.label)}
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border bg-white text-sm font-medium min-h-[44px]"
+                            >
+                                {otherCitiesExpanded ? 'ほかの都市を閉じる' : 'ほかの都市も見る'}
+                                <span className="font-normal text-muted-foreground">（{COUNTRY_JA_MAP[effectiveOrigin.country] || effectiveOrigin.country}）</span>
+                                <ChevronDown aria-hidden="true" className={`h-4 w-4 ${otherCitiesExpanded ? 'rotate-180' : ''}`} />
+                            </button>
+                            <div id="other-city-results" hidden={!otherCitiesExpanded} className="space-y-5">
+                                {otherCitiesExpanded && groups.distant.map((group) => (
+                                    <section key={group.city} className="space-y-3">
+                                        <GroupHeading title={`${group.city}の掲載施設`} count={group.results.length} />
+                                        {Number.isFinite(group.km) && <p className="text-xs text-slate-600">都市中心間の直線距離 約{distanceLabel(group.km)}</p>}
+                                        <ResultGrid results={group.results} origin={effectiveOrigin} />
+                                    </section>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </>
+            ) : (
+                <>
+                    {gpsMode && results.length > 0 && (
+                        <GroupHeading title="現在地から近い順" count={Math.min(24, results.length)} />
+                    )}
+                    {hydrated && (effectiveOrigin || query) && results.length === 0 && (
+                        <p className="text-sm text-muted-foreground border rounded-xl p-4">
+                            該当する病院が見つかりませんでした。{openOnly ? '「一般外来の診療時間内」をオフにするか、都市名を変えてみてください。' : '都市名を変えて探してみてください。'}
+                        </p>
+                    )}
+                    <ResultGrid results={gpsMode ? results.slice(0, 24) : results} origin={effectiveOrigin} />
+                </>
             )}
-
-            {hydrated && (effectiveOrigin || query) && results.length === 0 && (
-                <p className="text-sm text-muted-foreground border rounded-xl p-4">
-                    該当する病院が見つかりませんでした。都市名を変えるか、「今あいている病院だけ」をオフにしてみてください。
-                </p>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {results.map(({ clinic, distanceKm }) => (
-                    <div key={clinic.id} className="relative">
-                        {Number.isFinite(distanceKm) && (
-                            <span className="absolute top-4 right-4 z-10 text-xs font-semibold bg-white/90 border rounded-full px-2 py-1">
-                                {typeof clinic.lat === 'number' && typeof clinic.lng === 'number'
-                                    ? `約${distanceLabel(distanceKm)}`
-                                    : effectiveOrigin?.source === 'city' && distanceKm === 0
-                                        ? '選択した都市内'
-                                        : `都市中心まで 約${distanceLabel(distanceKm)}`}
-                            </span>
-                        )}
-                        <ClinicCard clinic={clinic} colorTheme={stringToColor(clinic.country)} />
-                    </div>
-                ))}
-            </div>
         </div>
     );
 }

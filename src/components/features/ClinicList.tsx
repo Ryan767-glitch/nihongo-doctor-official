@@ -4,7 +4,9 @@ import React, { useState, useMemo } from 'react';
 import { Clinic, Embassy } from '@/types';
 import { ClinicCard } from '@/components/features/ClinicCard';
 import { CreditCard, Ambulance, Info, Clock } from 'lucide-react';
-import { checkIsOpen, stringToColor } from '@/lib/utils';
+import { stringToColor } from '@/lib/utils';
+import { getOpenState, isTwentyFourHourEmergency } from '@/lib/open-status';
+import { useClinicTime } from './OpenStatusDot';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COUNTRY_MAP, COUNTRY_JA_MAP } from '@/lib/constants';
 import { getCityDisplayName, getCityHref, getCountryHref } from '@/lib/slugs';
@@ -17,7 +19,7 @@ interface ClinicListProps {
     embassies: Embassy[];
 }
 
-export function ClinicList({ clinics, embassies }: ClinicListProps) {
+export function ClinicList({ clinics }: ClinicListProps) {
     const { t, language } = useLanguage();
     const searchParams = useSearchParams();
     const highlightId = searchParams.get('highlight');
@@ -30,26 +32,22 @@ export function ClinicList({ clinics, embassies }: ClinicListProps) {
     };
     const [filterEmergency, setFilterEmergency] = useState(false);
     const [filterCashless, setFilterCashless] = useState(false);
-    const [filterJapanese, setFilterJapanese] = useState(false);
+    const [japaneseSupport, setJapaneseSupport] = useState<'medical' | 'support' | null>(null);
+    const currentTime = useClinicTime();
     const [filterOpenNow, setFilterOpenNow] = useState(false);
     const [activeCountry, setActiveCountry] = useState<string | null>(null);
 
     // Filter Logic
     const filteredClinics = useMemo(() => {
         return clinics.filter(clinic => {
-            if (filterEmergency && !clinic.emergencyAvailable) return false;
+            if (filterEmergency && !isTwentyFourHourEmergency(clinic)) return false;
             if (filterCashless && !clinic.cashlessAvailable) return false;
-            if (filterJapanese && !clinic.japaneseSupportDetails) return false;
-
-            // Open Now Logic: Truly open via hours OR 24H Emergency
-            if (filterOpenNow) {
-                const isOpen = checkIsOpen(clinic.openingHours, clinic.timeZone);
-                if (!isOpen && !clinic.emergencyAvailable) return false;
-            }
+            if (japaneseSupport && clinic.supportLevel !== japaneseSupport) return false;
+            if (filterOpenNow && (!currentTime || getOpenState(clinic, currentTime) !== 'open')) return false;
 
             return true;
         });
-    }, [clinics, filterEmergency, filterCashless, filterJapanese, filterOpenNow]);
+    }, [clinics, filterEmergency, filterCashless, japaneseSupport, filterOpenNow, currentTime]);
 
     // Group by Country
     const clinicsByCountry = useMemo(() => {
@@ -114,7 +112,7 @@ export function ClinicList({ clinics, embassies }: ClinicListProps) {
                 }, 100); // slight delay to ensure render
             }
         }
-    }, [highlightId, filteredClinics]);
+    }, [highlightId]);
 
     return (
         <div className="space-y-8">
@@ -123,6 +121,7 @@ export function ClinicList({ clinics, embassies }: ClinicListProps) {
                 <span className="text-sm font-medium mr-2 flex items-center text-muted-foreground">{t('絞り込み:', 'Filters:')}</span>
 
                 <button
+                    aria-pressed={filterOpenNow}
                     onClick={() => setFilterOpenNow(!filterOpenNow)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${filterOpenNow
                         ? 'bg-green-100 text-green-700 ring-1 ring-green-200'
@@ -130,10 +129,11 @@ export function ClinicList({ clinics, embassies }: ClinicListProps) {
                         }`}
                 >
                     <Clock className="w-4 h-4" />
-                    {t('今診療中', 'Open Now')}
+                    {t('一般外来の診療時間内', 'Within outpatient hours')}
                 </button>
 
                 <button
+                    aria-pressed={filterEmergency}
                     onClick={() => setFilterEmergency(!filterEmergency)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${filterEmergency
                         ? 'bg-red-100 text-red-700 ring-1 ring-red-200'
@@ -145,6 +145,7 @@ export function ClinicList({ clinics, embassies }: ClinicListProps) {
                 </button>
 
                 <button
+                    aria-pressed={filterCashless}
                     onClick={() => setFilterCashless(!filterCashless)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${filterCashless
                         ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-200'
@@ -155,23 +156,27 @@ export function ClinicList({ clinics, embassies }: ClinicListProps) {
                     {t('キャッシュレス', 'Cashless')}
                 </button>
 
-                <button
-                    onClick={() => setFilterJapanese(!filterJapanese)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${filterJapanese
-                        ? 'bg-blue-100 text-blue-700 ring-1 ring-blue-200'
-                        : 'bg-white text-muted-foreground border hover:bg-slate-50'
-                        }`}
-                >
-                    <Info className="w-4 h-4" />
-                    {t('日本語対応', 'Japanese Support')}
-                </button>
+                {(['medical', 'support'] as const).map(level => (
+                    <button
+                        key={level}
+                        aria-pressed={japaneseSupport === level}
+                        onClick={() => setJapaneseSupport(japaneseSupport === level ? null : level)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${japaneseSupport === level
+                            ? 'bg-blue-100 text-blue-700 ring-1 ring-blue-200'
+                            : 'bg-white text-muted-foreground border hover:bg-slate-50'
+                            }`}
+                    >
+                        <Info className="w-4 h-4" />
+                        {level === 'medical' ? t('日本語で診察', 'Consultation in Japanese') : t('通訳・受付サポート', 'Interpreter or reception support')}
+                    </button>
+                ))}
 
-                {(filterEmergency || filterCashless || filterJapanese || filterOpenNow) && (
+                {(filterEmergency || filterCashless || japaneseSupport || filterOpenNow) && (
                     <button
                         onClick={() => {
                             setFilterEmergency(false);
                             setFilterCashless(false);
-                            setFilterJapanese(false);
+                            setJapaneseSupport(null);
                             setFilterOpenNow(false);
                         }}
                         className="text-xs text-muted-foreground hover:text-foreground underline ml-auto"
