@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# にほんごドクター.com
 
-## Getting Started
+海外で日本語が通じる病院やクリニックを探せるサイトです。このリポジトリで公開サイトのコードと医療機関データを管理しています。
 
-First, run the development server:
+[公開サイトを開く](https://nihongo-doctor.com/)
 
-```bash
+## 試せる機能
+
+- [近くの病院を探す](https://nihongo-doctor.com/nearby) — 都市名や現在地から日本語対応の医療機関を探せます。
+- [症状から探す](https://nihongo-doctor.com/symptom) — 発熱や歯痛などの症状ごとに、都市別の受診先を見られます。
+- [国別の緊急番号](https://nihongo-doctor.com/emergency)と[病院で使うフレーズ](https://nihongo-doctor.com/phrases) — 渡航前や受診前に確認できます。
+
+施設によって日本語で診察できる時間や通訳の利用条件が異なります。受診前に医療機関へ直接確認してください。
+
+<img src="docs/homepage.webp" alt="にほんごドクター.comのトップページ。病院検索と緊急時のガイドを表示" width="600">
+
+## ローカルで動かす
+
+Next.js 16、React 19、TypeScriptで実装しています。Node.js 20.9以降とnpmが必要です。
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[http://localhost:3000](http://localhost:3000) を開きます。問い合わせフォームからのメール送信も試す場合は、[.env.example](.env.example) をもとに `.env.local` を作り、Zoho SMTPの接続情報を設定します。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## コードとデータ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [src/app/](src/app/) — トップ、検索、地域・医療機関ごとのページ。
+- [src/data/clinics.json](src/data/clinics.json) — 施設名、所在地、日本語対応などの掲載データ。
+- [scripts/](scripts/) — 連絡先や診療時間の更新を補助するスクリプト。
